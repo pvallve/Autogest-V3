@@ -2374,7 +2374,7 @@ function buildGoogleDriveDesktopOAuthUrl(runtime = null) {
     return `https://accounts.google.com/o/oauth2/v2/auth?client_id=${GDRIVE_CLIENT_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=token&scope=${encodeURIComponent(GDRIVE_OAUTH_SCOPE)}`;
   }
   if (rt.isTauri) {
-    return 'https://autogest-v2.netlify.app/';
+    return 'https://autogest-v3.netlify.app/';
   }
   return '';
 }

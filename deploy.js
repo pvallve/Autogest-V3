@@ -97,15 +97,15 @@ async function run() {
         console.log(`📄 Creando manifiesto update.json...`);
         const updateManifest = {
             version: packageJson.version,
-            url: `https://autogest-v2.netlify.app/${ZIP_NAME}`,
-            apkUrl: `https://autogest-v2.netlify.app/AUTOGEST.apk`
+            url: `https://autogest-v3.netlify.app/${ZIP_NAME}`,
+            apkUrl: `https://autogest-v3.netlify.app/AUTOGEST.apk`
         };
         fs.writeFileSync(path.join(BUILD_DIR, JSON_NAME), JSON.stringify(updateManifest, null, 2));
         console.log(`✅ Archivo update.json creado.`);
 
         if (!isNetlifyEnv) {
             console.log(`🚀 Subiendo versión de producción protegida a Netlify...`);
-            execSync(`npx netlify deploy --prod --dir="${BUILD_DIR}" --site="05a68443-698b-4bd5-8966-db0c224e46b0" --no-build`, { 
+            execSync(`npx netlify deploy --prod --dir="${BUILD_DIR}" --site="9cdb10f6-d144-4093-a027-b49e155b5d6e" --no-build`, { 
                 stdio: 'inherit'
             });
             console.log(`🎉 ¡Actualización publicada con éxito en producción!`);

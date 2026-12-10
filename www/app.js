@@ -9494,11 +9494,11 @@ window.checkForUpdates = async function(btnElement) {
   }
 
   try {
-    const resUpdate = await fetch('https://autogest-v2.netlify.app/update.json?t=' + Date.now());
+    const resUpdate = await fetch('https://autogest-v3.netlify.app/update.json?t=' + Date.now());
     const updateData = resUpdate.ok ? await resUpdate.json() : null;
     
     const uiVerEl = document.getElementById('ui-current-version') || document.getElementById('ui-current-version-onboarding');
-    let currentVersion = uiVerEl ? uiVerEl.innerText.trim() : (localStorage.getItem('autogest_ota_version') || '2.0.0');
+    let currentVersion = uiVerEl ? uiVerEl.innerText.trim() : (localStorage.getItem('autogest_ota_version') || '3.0.0');
     currentVersion = currentVersion.replace(/^v/i, '').trim();
     const onlineVersion = updateData ? updateData.version : null;
 
@@ -9510,8 +9510,8 @@ window.checkForUpdates = async function(btnElement) {
     currentUpdateInfo = {
       currentVersion,
       onlineVersion,
-      zipUrl: updateData.url || 'https://autogest-v2.netlify.app/update.zip',
-      apkUrl: updateData.apkUrl || 'https://autogest-v2.netlify.app/AUTOGEST.apk'
+      zipUrl: updateData.url || 'https://autogest-v3.netlify.app/update.zip',
+      apkUrl: updateData.apkUrl || 'https://autogest-v3.netlify.app/AUTOGEST.apk'
     };
 
     const isNewer = onlineVersion.localeCompare(currentVersion, undefined, { numeric: true, sensitivity: 'base' }) > 0;
@@ -9620,7 +9620,7 @@ window.startHotUpdate = async function() {
 
   try {
     const platform = getAppPlatform();
-    const zipUrl = currentUpdateInfo ? currentUpdateInfo.zipUrl : 'https://autogest-v2.netlify.app/update.zip';
+    const zipUrl = currentUpdateInfo ? currentUpdateInfo.zipUrl : 'https://autogest-v3.netlify.app/update.zip';
     const targetVersion = currentUpdateInfo ? currentUpdateInfo.onlineVersion : '2.0.0';
 
     // 1. Entorno Nativo Android (Capacitor Updater OTA)
@@ -9717,7 +9717,7 @@ window.startInstallerUpdate = async function() {
   if (platform === 'android') {
     const apkUrl = (currentUpdateInfo && currentUpdateInfo.apkUrl)
       ? currentUpdateInfo.apkUrl
-      : 'https://autogest-v2.netlify.app/AUTOGEST.apk';
+      : 'https://autogest-v3.netlify.app/AUTOGEST.apk';
     window.open(apkUrl, '_blank');
     closeUpdatePickerModal();
     return;

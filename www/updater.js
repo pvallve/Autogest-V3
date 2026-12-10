@@ -22,7 +22,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
         // 2. Consultar el archivo update.json alojado en Netlify
         // Añadimos un timestamp para evitar la caché del navegador
-        const response = await fetch(`https://autogest-v2.netlify.app/update.json?t=${Date.now()}`);
+        const response = await fetch(`https://autogest-v3.netlify.app/update.json?t=${Date.now()}`);
         
         if (!response.ok) {
             console.log("OTA: No update.json found or error fetching.");
