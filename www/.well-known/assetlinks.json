@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.autogest.app",
+      "sha256_cert_fingerprints": [
+        "CA:61:0F:FB:A4:29:53:A6:14:D4:5A:B8:6E:3B:1D:4F:07:DE:B3:48:B1:B7:AD:CC:47:AF:EB:8C:F7:71:C8:23"
+      ]
+    }
+  }
+]

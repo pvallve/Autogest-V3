@@ -1,0 +1,497 @@
+/* ==========================================================================
+   AUTOGEST V3 - PHASE A MOTION SYSTEM (v3_motion.css)
+   #1 Spring Press | #2 Sliding Tab Indicator | #7 State Morph Icons |
+   #9 Directional Slide & #12 Interruptible Transitions + Reduced Motion
+   ========================================================================== */
+
+:root {
+  --v3-motion-fast: 130ms;
+  --v3-motion-base: 200ms;
+  --v3-motion-slide: 195ms;
+  --v3-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --v3-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --v3-ind-bg: rgba(54, 122, 161, 0.12);
+  --v3-ind-border: rgba(54, 122, 161, 0.16);
+  --v3-spot-color: rgba(54, 122, 161, 0.085);
+}
+
+body.dark-mode {
+  --v3-ind-bg: rgba(94, 179, 224, 0.16);
+  --v3-ind-border: rgba(94, 179, 224, 0.24);
+  --v3-spot-color: rgba(94, 179, 224, 0.12);
+}
+
+/* --------------------------------------------------------------------------
+   #1 SPRING BUTTON PRESS (Tactile feedback without heavy layout shifts)
+   -------------------------------------------------------------------------- */
+.v3-btn-quick-new,
+.v3-quick-item,
+.btn-pres,
+.btn-fact,
+.btn-model-action,
+.h-btn,
+.v2-nav-btn,
+.v2-hub-tab,
+.config-tab,
+.pls-mode-btn,
+.header-btn,
+.ag-dto-mode-btn,
+.v3-pulse-toggle-btn,
+.cfg-theme-swatch,
+#view-editor .bottom-nav .nav-item {
+  transition: transform var(--v3-motion-base) var(--v3-ease-spring),
+              background-color var(--v3-motion-fast) ease,
+              border-color var(--v3-motion-fast) ease,
+              color var(--v3-motion-fast) ease,
+              box-shadow var(--v3-motion-fast) ease;
+}
+
+.v3-btn-quick-new:active:not(:disabled),
+.btn-pres:active:not(:disabled),
+.btn-fact:active:not(:disabled),
+.btn-model-action:active:not(:disabled),
+.h-btn:active:not(:disabled),
+.v2-nav-btn:active:not(:disabled),
+.v2-hub-tab:active:not(:disabled),
+.config-tab:active:not(:disabled),
+.pls-mode-btn:active:not(:disabled),
+.header-btn:active:not(:disabled),
+.ag-dto-mode-btn:active:not(:disabled),
+.v3-pulse-toggle-btn:active:not(:disabled),
+#view-editor .bottom-nav .nav-item:active:not(:disabled) {
+  transform: scale(0.965);
+  transition: transform 80ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.v3-quick-item:active:not(:disabled),
+.cfg-theme-swatch:active:not(:disabled) {
+  transform: scale(0.985);
+  transition: transform 80ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* --------------------------------------------------------------------------
+   #2 SLIDING TAB INDICATOR (.v3-tab-indicator)
+   -------------------------------------------------------------------------- */
+.pls-mode-toggle.v3-ind-host,
+#view-editor .bottom-nav.v3-ind-host {
+  position: relative;
+}
+
+.v3-ind-host > :not(.v3-tab-indicator) {
+  position: relative;
+  z-index: 1;
+}
+
+.v3-tab-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  will-change: transform, width, height;
+  transition: transform var(--v3-motion-base) var(--v3-ease-out),
+              width var(--v3-motion-base) var(--v3-ease-out),
+              height var(--v3-motion-base) var(--v3-ease-out),
+              opacity 120ms ease;
+}
+
+.v3-tab-indicator.is-visible {
+  opacity: 1;
+}
+
+.v3-tab-indicator.no-anim {
+  transition: none !important;
+}
+
+.v3-tab-indicator--pill {
+  border-radius: 9px;
+  background: var(--v3-ind-bg);
+  box-shadow: inset 0 0 0 1px var(--v3-ind-border);
+}
+
+/* Active tabs yield background to the sliding pill once ready */
+.v2-hub-tabs-bar.v3-ind-ready .v2-hub-tab.active,
+.v2-bottom-nav.v3-ind-ready .v2-nav-btn.active {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.v3-tab-indicator--pill.v3-tab-indicator--solid {
+  border-radius: 6px;
+  background: var(--primary, #367AA1);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+
+.pls-mode-toggle.v3-ind-ready .pls-mode-btn.active {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--on-primary, #ffffff) !important;
+}
+
+.v3-tab-indicator--underline {
+  height: 2.5px;
+  border-radius: 2px 2px 0 0;
+  background: var(--primary, #367AA1);
+  z-index: 2;
+}
+
+#view-hub-ajustes .config-tabs.v3-underline-tabs.v3-ind-ready .config-tab.active {
+  border-bottom-color: transparent !important;
+}
+
+/* --------------------------------------------------------------------------
+   #7 STATE-MORPHING ICONS & DIRECTIONAL PANE POLISH
+   -------------------------------------------------------------------------- */
+#btn-v3-quick-new svg:last-child,
+.v3-pulse-toggle-btn svg,
+.accordion-arrow,
+.toolbar-filters-toggle svg {
+  transition: transform var(--v3-motion-base) var(--v3-ease-spring);
+}
+
+#btn-v3-quick-new[aria-expanded="true"] svg:last-child,
+.v3-pulse-toggle-btn[aria-expanded="true"] svg,
+.toolbar-filters-toggle[aria-expanded="true"] svg,
+.accordion-arrow.is-open,
+.open .accordion-arrow {
+  transform: rotate(180deg);
+}
+
+.v2-nav-btn .v2-nav-icon,
+.v2-nav-btn svg {
+  transition: transform 180ms var(--v3-ease-spring);
+}
+
+.v2-nav-btn.active .v2-nav-icon,
+.v2-nav-btn.active svg {
+  transform: translateY(-1px) scale(1.06);
+}
+
+@keyframes v3IconPop {
+  0% {
+    transform: scale(0.74) rotate(-14deg);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.v3-icon-pop {
+  animation: v3IconPop 210ms var(--v3-ease-spring);
+}
+
+/* Suppress generic CSS vertical enter so WAAPI handles directional slide cleanly */
+.v2-hub-subpane.v2-subpane-enter {
+  animation: none;
+}
+
+/* --------------------------------------------------------------------------
+   #12 INTERRUPTIBLE POPOVER ORIGIN & REDUCED MOTION ACCESSIBILITY
+   -------------------------------------------------------------------------- */
+#v3-quick-new-menu {
+  transform-origin: top right;
+}
+
+@media (max-width: 600px) {
+  #v3-quick-new-menu {
+    transform-origin: top center;
+  }
+}
+
+body.reduced-motion *,
+body.reduced-motion *::before,
+body.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:not(.force-motion) *,
+  body:not(.force-motion) *::before,
+  body:not(.force-motion) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   SCROLLBAR LAYOUT STABILITY (Eliminates horizontal shift between short/tall tabs)
+   -------------------------------------------------------------------------- */
+html {
+  scrollbar-gutter: stable;
+}
+
+.disclaimer-modal-overlay,
+.help-modal-overlay,
+#modal-gasto-editor.v3-sheet-modal {
+  width: 100vw;
+  right: auto;
+}
+
+/* --------------------------------------------------------------------------
+   #3 COUNT-UP TABULAR NUMBERS (Prevents horizontal digit jitter while animating)
+   -------------------------------------------------------------------------- */
+#dash-hucha-disponible,
+#dash-facturado,
+#dash-gastos,
+#dash-beneficio,
+#dash-liquidez,
+#dash-tax-total,
+#dash-tax-iva,
+#dash-tax-irpf,
+#dash-caja-empresa,
+#dash-caja-personal {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   #8 HOVER-EXPANDING ACTION LABELS (Desktop fine pointer only)
+   -------------------------------------------------------------------------- */
+.v3-hover-label {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 992px) {
+  .header-btn.v3-hover-expand-btn {
+    width: auto !important;
+    min-width: 36px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+  }
+
+  .header-btn.v3-hover-expand-btn .v3-hover-label {
+    display: inline-block;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    margin-left: 0;
+    pointer-events: none;
+    transition: max-width 210ms var(--v3-ease-out),
+                opacity 160ms ease,
+                margin-left 210ms var(--v3-ease-out);
+  }
+
+  .header-btn.v3-hover-expand-btn:hover .v3-hover-label,
+  .header-btn.v3-hover-expand-btn:focus-visible .v3-hover-label {
+    max-width: 88px;
+    opacity: 1;
+    margin-left: 6px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   PHASE C: #5 MAGNETIC BUTTONS & #6 CURSOR SPOTLIGHT (Fine pointer desktop)
+   -------------------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .v3-magnetic-active:not(:active) {
+    transform: translate3d(var(--v3-mag-x, 0px), var(--v3-mag-y, 0px), 0);
+    transition: transform 90ms linear,
+                background-color var(--v3-motion-fast) ease,
+                border-color var(--v3-motion-fast) ease,
+                box-shadow var(--v3-motion-fast) ease;
+  }
+
+  .v3-hero-card,
+  .hucha-fiscal-card,
+  #dash-fiscal-widget,
+  .v3-kpi-item,
+  .cfg-theme-swatch {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .v3-hero-card::before,
+  .hucha-fiscal-card::before,
+  #dash-fiscal-widget::before,
+  .v3-kpi-item::before,
+  .cfg-theme-swatch::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    background: radial-gradient(
+      260px circle at var(--v3-spot-x, -300px) var(--v3-spot-y, -300px),
+      var(--v3-spot-color),
+      transparent 70%
+    );
+    transition: opacity 220ms ease;
+  }
+
+  .v3-spot-on::before {
+    opacity: 1;
+  }
+}
+
+body.reduced-motion .v3-spot-on::before {
+  opacity: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:not(.force-motion) .v3-spot-on::before {
+    opacity: 0 !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   PHASE C: #11 SMOOTH POINTER DRAG & DROP IN #partidas-container
+   -------------------------------------------------------------------------- */
+#partidas-container .drag-handle {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  min-width: 28px;
+  min-height: 36px;
+  border-radius: 6px;
+  cursor: grab;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+#partidas-container .drag-handle:hover {
+  background: rgba(54, 122, 161, 0.1);
+  color: var(--primary, #367AA1);
+}
+
+.partida-row.v3-drag-sibling {
+  transition: transform 190ms var(--v3-ease-out);
+  will-change: transform;
+}
+
+.partida-row.v3-drag-active {
+  position: relative;
+  z-index: 35;
+  opacity: 0.98;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18), 0 0 0 1.5px var(--primary, #367AA1);
+  transition: box-shadow 150ms ease;
+  will-change: transform;
+}
+
+.partida-row.v3-drag-active .drag-handle {
+  cursor: grabbing;
+  color: var(--primary, #367AA1);
+}
+
+body.dark-mode .partida-row.v3-drag-active {
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 0 1.5px var(--primary, #367AA1);
+}
+
+/* --------------------------------------------------------------------------
+   PHASE C: #13 ANIMATED GHOST EXIT & UNDO TOAST
+   -------------------------------------------------------------------------- */
+.v3-ghost-exit {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9995;
+  margin: 0 !important;
+  box-sizing: border-box;
+}
+
+.v3-undo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 76px;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 250px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px 13px 14px;
+  border-radius: 12px;
+  background: #1E2529;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+body.dark-mode .v3-undo-toast {
+  background: #222A30;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+@media (min-width: 992px) {
+  .v3-undo-toast {
+    left: calc(50% + 115px);
+    bottom: 72px;
+  }
+}
+
+.v3-undo-toast[hidden] {
+  display: none !important;
+}
+
+.v3-undo-msg {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v3-undo-btn {
+  background: var(--primary, #367AA1);
+  color: var(--on-primary, #FFFFFF);
+  border: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  min-height: 32px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.v3-undo-btn:hover {
+  filter: brightness(1.08);
+}
+
+.v3-undo-close {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+  padding: 4px 6px;
+  min-width: 28px;
+  min-height: 28px;
+  font-size: 14px;
+  line-height: 1;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.v3-undo-close:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.v3-undo-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--primary, #367AA1);
+  transform-origin: left center;
+}

@@ -1,0 +1,76 @@
+{
+  "name": "autogest-v3",
+  "version": "3.0.0-alpha.1",
+  "main": "desktop.js",
+  "scripts": {
+    "dev": "npx http-server www -p 8080 -c-1",
+    "tauri": "tauri",
+    "deploy": "node deploy.js",
+    "update-ayudas": "node scripts/fetch_ayudas_bot.js",
+    "test": "node tests_e2e/ci_runner.js",
+    "test:compliance": "node tests_e2e/ci_compliance.js",
+    "test:unit": "node tests_e2e/ci_unit.js",
+    "test:integration": "node tests_e2e/ci_integration.js",
+    "test:e2e": "node tests_e2e/ci_e2e.js",
+    "test:perf": "node tests_e2e/ci_performance.js",
+    "test:all": "node tests_e2e/ci_runner.js",
+    "install-hooks": "node scripts/install_hooks.js",
+    "desktop": "electron .",
+    "dist": "electron-builder"
+  },
+  "keywords": [],
+  "author": "AUTOGEST",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^8.3.4",
+    "@capacitor/app": "^8.1.0",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/camera": "^8.2.0",
+    "@capacitor/core": "^8.3.4",
+    "@capacitor/filesystem": "^8.1.2",
+    "@capacitor/share": "^8.0.1",
+    "@capgo/capacitor-updater": "^8.47.5"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.5",
+    "@tauri-apps/cli": "^2.1.0",
+    "adm-zip": "^0.5.17",
+    "archiver": "^8.0.0",
+    "dotenv": "^17.4.2",
+    "electron": "^30.0.9",
+    "electron-builder": "^24.13.3",
+    "netlify-cli": "^26.1.0",
+    "playwright": "^1.50.0",
+    "terser": "^5.50.0"
+  },
+  "build": {
+    "appId": "com.autogest.app",
+    "productName": "AUTOGEST",
+    "artifactName": "AUTOGEST-Setup.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "www/**/*",
+      "desktop.js",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "www/AUTOGEST LOGO.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "www/AUTOGEST LOGO.png",
+      "identity": null,
+      "minimumSystemVersion": "10.15.0"
+    }
+  },
+  "description": "AUTOGEST - Gestion Inteligente para Autonomos"
+}

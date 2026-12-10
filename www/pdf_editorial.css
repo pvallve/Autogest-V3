@@ -1,0 +1,767 @@
+/* ==========================================================================
+   AUTOGEST V2 — PDF EDITORIAL ARCHITECTURE (4 ZONES · 4 ARCHETYPES · A4 PAGINATION)
+   Local-First Self-Hosted Typography ('Outfit') · Zero External Fonts
+   ========================================================================== */
+
+#doc {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 794px;
+  min-height: 1123px;
+  z-index: var(--z-below);
+  opacity: 1;
+  pointer-events: none;
+}
+
+.doc-canvas,
+.doc-a4-page {
+  --pdf-accent-color: #367AA1;
+  --pdf-accent-soft: rgba(54, 122, 161, 0.07);
+  --pdf-accent-tint: rgba(54, 122, 161, 0.14);
+  --pdf-accent-border: rgba(54, 122, 161, 0.30);
+  --pdf-accent-on: #ffffff;
+  width: 794px;
+  background: #ffffff;
+  color: #1e293b;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: var(--pdf-font-size, 11px);
+  font-variant-numeric: tabular-nums;
+  padding: var(--pdf-page-padding, 32px 40px 26px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.42;
+}
+
+.doc-canvas *,
+.doc-a4-page * {
+  box-sizing: border-box;
+}
+
+.doc-pagination-stage {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 794px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* --- ZONA 1: CABECERA E IDENTIDAD --- */
+.doc-zone-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: var(--pdf-header-margin, 14px);
+}
+.doc-issuer-col {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+}
+.doc-logo {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  border-radius: 6px;
+  flex-shrink: 0;
+  display: none;
+}
+.doc-emisor {
+  font-size: var(--pdf-emisor-font-size, 9.5px);
+  line-height: 1.5;
+  color: #475569;
+  min-width: 0;
+}
+.doc-emi-name {
+  display: block;
+  color: #0f172a;
+  font-size: var(--pdf-emisor-strong-font-size, 12px);
+  font-weight: 700;
+  margin-bottom: 2px;
+  line-height: 1.25;
+}
+.emi-line { margin-bottom: 1px; }
+.emi-nif { font-weight: 600; color: #334155; }
+.doc-letterhead-merc { display: none; }
+
+.doc-identity-col {
+  text-align: right;
+  flex-shrink: 0;
+  max-width: 315px;
+}
+.doc-kicker {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--pdf-accent-color);
+  margin-bottom: 3px;
+}
+.doc-title {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #0f172a;
+  line-height: 1.12;
+  text-transform: uppercase;
+}
+.doc-num {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+  margin-top: 4px;
+}
+.doc-num-label { color: #64748b; font-weight: 600; margin-right: 2px; }
+.doc-validez {
+  font-size: var(--pdf-validez-font-size, 8.8px);
+  color: #64748b;
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+.hr-thick { border: none; border-top: 1.5px solid #e2e8f0; margin: 0 0 var(--pdf-hr-margin, 12px); }
+.hr-thin { border: none; border-top: 1px solid #e2e8f0; margin: var(--pdf-hr-margin-thin, 10px) 0; }
+
+/* --- ZONA 2: DESTINATARIO + TIRA DE 3 HITOS CLAVE + PROYECTO --- */
+.doc-zone-client { margin-bottom: 14px; }
+.doc-client-band {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 18px;
+}
+.doc-recipient-card {
+  flex: 1.15;
+  min-width: 0;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+.doc-zone-label {
+  font-size: 7.8px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+.doc-recipient-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.25;
+  margin-bottom: 4px;
+}
+.doc-recipient-details {
+  font-size: var(--pdf-meta-font-size, 9.5px);
+  line-height: 1.45;
+  color: #475569;
+}
+.doc-recipient-line .k { font-weight: 600; color: #334155; margin-right: 4px; }
+
+.doc-kpi-strip {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.doc-kpi-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.doc-kpi-card--highlight {
+  background: var(--pdf-accent-soft);
+  border-color: var(--pdf-accent-border);
+}
+.doc-kpi-label {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.doc-kpi-card--highlight .doc-kpi-label { color: var(--pdf-accent-color); }
+.doc-kpi-value {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.2;
+  word-break: break-word;
+}
+.doc-kpi-card--highlight .doc-kpi-value { font-size: 13px; color: #0f172a; }
+
+/* --- ZONA 3: CUERPO DE PARTIDAS --- */
+.doc-zone-body { margin-bottom: 12px; }
+.doc-concepto-title {
+  font-weight: 700;
+  font-size: var(--pdf-section-title-font-size, 11px);
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #334155;
+  margin-bottom: 8px;
+}
+.doc-concepto-wrap { display: flex; gap: 14px; align-items: flex-start; }
+.doc-foto-wrap { flex-shrink: 0; }
+.doc-foto-wrap img {
+  width: 155px;
+  height: 115px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  display: block;
+}
+.doc-partidas { flex: 1; min-width: 0; }
+#d-subtitulo, .project-box-title { white-space: pre-wrap; }
+.alb-check-box {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #475569;
+  border-radius: 3px;
+  background: #ffffff;
+  vertical-align: middle;
+}
+
+/* --- ZONA 4: CIERRE A 2 COLUMNAS (ACCIÓN CLIENTE + CASCADA TOTALES) --- */
+.doc-closing-block {
+  margin-top: var(--pdf-totales-margin, 14px);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.doc-closing-grid {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 22px;
+}
+.doc-closing-grid.is-single-col { display: block; }
+.doc-closing-left {
+  flex: 1.15;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.doc-closing-right { width: 284px; flex-shrink: 0; }
+
+.doc-type-presupuesto .doc-conditions { order: 1; }
+.doc-type-presupuesto .doc-signature-block { order: 2; }
+.doc-type-presupuesto .doc-payment-card { order: 3; }
+.doc-type-presupuesto .doc-custom-note { order: 4; }
+.doc-type-albaran .doc-signature-block { order: 1; }
+.doc-type-albaran .doc-conditions { order: 2; }
+.doc-type-albaran .doc-custom-note { order: 3; }
+
+/* Cascada Vertical de Totales (#totales-table) */
+.totales-cascade-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.totales-cascade-table td {
+  padding: 5px 8px;
+  font-size: var(--pdf-table-font-size-td, 10.5px);
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+  vertical-align: middle;
+}
+.totales-cascade-table .tot-lbl { text-align: left; font-weight: 500; }
+.totales-cascade-table .tot-val,
+.td-right {
+  text-align: right !important;
+  white-space: nowrap;
+  font-weight: 600;
+  color: #0f172a;
+}
+.totales-cascade-table .tot-row-tariff td { font-size: 9.5px; color: #64748b; }
+.totales-cascade-table .tot-row-discount td { color: #047857; background: rgba(16, 185, 129, 0.08); font-weight: 600; }
+.totales-cascade-table .tot-row-discount .tot-val { color: #047857; font-weight: 700; }
+.totales-cascade-table .tot-row-base td { font-weight: 600; color: #0f172a; border-top: 1px solid #cbd5e1; }
+.totales-cascade-table .tot-row-sub td { font-size: 9.2px; color: #64748b; padding-top: 3px; padding-bottom: 3px; }
+.totales-cascade-table .tot-row-irpf td,
+.totales-cascade-table .tot-row-irpf .tot-val { color: #b91c1c; }
+.totales-cascade-table .tot-row-reagp td,
+.totales-cascade-table .tot-row-reagp .tot-val { color: #15803d; }
+.totales-cascade-table .tot-row-subtotal-bold td { font-weight: 700; color: #0f172a; border-top: 1.5px solid #94a3b8; }
+.totales-cascade-table .tot-row-paid td,
+.totales-cascade-table .tot-row-paid .tot-val { color: #047857; background: rgba(16, 185, 129, 0.07); font-weight: 600; }
+.totales-cascade-table .tot-row-grand {
+  background: var(--pdf-accent-color);
+}
+.totales-cascade-table .tot-row-grand td {
+  background: var(--pdf-accent-color);
+  color: var(--pdf-accent-on, #ffffff) !important;
+  border: none;
+  padding: 10px 11px;
+  font-weight: 700;
+}
+.totales-cascade-table .tot-row-grand .tot-lbl {
+  font-size: 10.8px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.totales-cascade-table .tot-row-grand .tot-val {
+  font-size: 18.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.2px;
+}
+.totales-cascade-table .tot-row-anticipo td {
+  background: var(--pdf-accent-soft);
+  border-top: 1px solid var(--pdf-accent-border);
+  border-bottom: 1px solid var(--pdf-accent-border);
+  color: #0f172a;
+  font-weight: 700;
+  padding: 7px 10px;
+}
+.totales-cascade-table .tot-row-anticipo .tot-val {
+  color: var(--pdf-accent-color);
+  font-size: 12.5px !important;
+}
+
+/* Tarjeta Unificada de Pago (Transferencia + Bizum QR) */
+.doc-payment-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  padding: 10px 12px;
+  font-size: var(--pdf-bancarios-font-size, 9.5px);
+}
+.doc-bank-section .bk {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--pdf-accent-color);
+  margin-bottom: 6px;
+}
+.bank-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  line-height: 1.55;
+  color: #334155;
+}
+.bank-k { color: #64748b; font-weight: 600; flex-shrink: 0; }
+.bank-v { text-align: right; color: #0f172a; font-weight: 500; word-break: break-word; }
+.iban-formatted {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.doc-bizum-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.doc-bizum-inline.has-bank-above {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #cbd5e1;
+}
+.doc-bizum-title {
+  font-size: 9px;
+  font-weight: 700;
+  color: #0f172a;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+.doc-bizum-text { font-size: 8.8px; color: #475569; line-height: 1.45; }
+.doc-bizum-qr {
+  width: 60px;
+  height: 60px;
+  background: #ffffff;
+  padding: 2px;
+  border-radius: 5px;
+  border: 1px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Condiciones, Cláusulas y Firma / Conformidad */
+.doc-conditions { font-size: var(--pdf-conditions-font-size, 9px); color: #475569; line-height: 1.5; }
+.doc-cond-title {
+  font-size: 7.8px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 3px;
+}
+.doc-legal-callout {
+  margin-top: 6px;
+  padding: 6px 9px;
+  background: #f8fafc;
+  border-left: 3px solid var(--pdf-accent-color);
+  border-radius: 4px;
+  font-size: 8.5px;
+  color: #334155;
+  line-height: 1.4;
+}
+.doc-legal-callout--danger { background: #fef2f2; border-left-color: #dc2626; color: #991b1b; }
+
+.doc-conformity-box {
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 10px 12px;
+  background: #ffffff;
+}
+.doc-conformity-box--albaran {
+  border-color: var(--pdf-accent-border);
+  background: #f8fafc;
+}
+.doc-conformity-head {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--pdf-accent-color);
+  margin-bottom: 8px;
+}
+.doc-conformity-cols { display: flex; gap: 12px; }
+.doc-sig-pane {
+  flex: 1;
+  border: 1px dashed #cbd5e1;
+  border-radius: 5px;
+  padding: 8px 10px;
+  background: #ffffff;
+  min-width: 0;
+}
+.doc-sig-pane--receptor { border-color: var(--pdf-accent-border); }
+.doc-sig-label { font-size: 8px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+.doc-sig-space { height: 42px; }
+.doc-sig-space--tall { height: 56px; }
+.doc-sig-img-wrap img { max-height: 52px; max-width: 185px; object-fit: contain; display: block; margin: 4px 0; }
+.doc-sig-meta { font-size: 7.6px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 4px; }
+.doc-sig-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 7.8px;
+  color: #475569;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 5px;
+}
+.doc-custom-note { font-size: 9px; color: #334155; line-height: 1.45; font-style: italic; white-space: pre-wrap; }
+
+/* Pie Silencioso + Sello VeriFactu Compacto + Colofón Freemium/Pro */
+.doc-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+.doc-footer-legal {
+  flex: 1;
+  font-size: 8px;
+  color: #64748b;
+  line-height: 1.42;
+  text-align: left;
+}
+.doc-sif-seal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  flex-shrink: 0;
+  max-width: 320px;
+}
+.doc-sif-meta { text-align: left; line-height: 1.32; }
+.doc-sif-badge {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  color: var(--pdf-accent-color);
+  text-transform: uppercase;
+}
+.doc-sif-title { font-size: 7.5px; font-weight: 700; color: #1e293b; margin-bottom: 2px; }
+.doc-sif-hash-line,
+.doc-sif-prev-line {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 7px;
+  color: #475569;
+  white-space: nowrap;
+}
+.doc-sif-qr {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.doc-sif-qr img { width: 64px; height: 64px; display: block; object-fit: contain; }
+
+.doc-colophon {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 7.5px;
+  color: #94a3b8;
+  border-top: 1px solid #f1f5f9;
+}
+.doc-colophon-page { font-weight: 600; color: #64748b; }
+
+/* Cabecera Compacta Repetida & Bandas Suma y Sigue / Suma Anterior */
+.doc-continuation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1.5px solid var(--pdf-accent-color);
+}
+.doc-cont-left { display: flex; align-items: center; gap: 10px; }
+.doc-cont-logo { max-height: 28px; max-width: 72px; object-fit: contain; }
+.doc-cont-title { font-size: 12px; font-weight: 700; color: #0f172a; text-transform: uppercase; }
+.doc-cont-num { color: var(--pdf-accent-color); margin-left: 4px; }
+.doc-cont-issuer { font-size: 8.5px; color: #64748b; }
+.doc-cont-right { text-align: right; }
+.doc-cont-client { font-size: 10px; font-weight: 700; color: #0f172a; }
+.doc-cont-date { font-size: 8.5px; color: #64748b; }
+.doc-carry-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background: var(--pdf-accent-soft);
+  border: 1px solid var(--pdf-accent-border);
+  border-radius: 5px;
+  font-size: 9.5px;
+  color: #334155;
+}
+.doc-carry-in { margin-bottom: 10px; }
+.doc-carry-out { margin-top: 8px; }
+.doc-carry-banner strong { color: #0f172a; font-weight: 700; }
+
+/* Modal Preview Multi-Page A4 Stack */
+.preview-pages-stage {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 18px 14px;
+  background: #18181b;
+}
+.preview-pages-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 820px;
+}
+.preview-page-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.preview-page-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: #27272a;
+  border: 1px solid #3f3f46;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+.preview-a4-sheet-img {
+  max-width: 100%;
+  width: 794px;
+  height: auto;
+  aspect-ratio: 794 / 1123;
+  background: #ffffff;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  border-radius: 2px;
+  display: block;
+}
+
+/* ==========================================================================
+   4 EDITORIAL PDF ARCHETYPES (SWISS · BOUTIQUE · CRAFT · LETTERHEAD)
+   ========================================================================== */
+
+/* 1. SWISS — Editorial Suizo (Default: precision grid, master top rule, zero vertical lines) */
+.tpl-swiss { border-top: 5px solid var(--pdf-accent-color); }
+.tpl-swiss .doc-title { color: #0f172a; font-size: 25px; letter-spacing: 0.4px; }
+.tpl-swiss .hr-thick { border-top: 1px solid #0f172a; }
+.tpl-swiss .doc-recipient-card { background: transparent; border: none; border-top: 1.5px solid #cbd5e1; border-radius: 0; padding: 8px 0 4px; }
+.tpl-swiss .doc-kpi-strip { gap: 12px; }
+.tpl-swiss .doc-kpi-card { background: transparent; border: none; border-top: 1.5px solid #e2e8f0; border-radius: 0; padding: 8px 0 4px; }
+.tpl-swiss .doc-kpi-card--highlight { background: transparent; border-top: 2px solid var(--pdf-accent-color); }
+.tpl-swiss .items-table-grid thead th { background: transparent; border-bottom: 2px solid #0f172a; color: #0f172a; }
+.tpl-swiss .doc-payment-card { background: #ffffff; border: 1px solid #e2e8f0; border-top: 2px solid #0f172a; border-radius: 2px; }
+.tpl-swiss .totales-cascade-table .tot-row-grand td { border-radius: 0; }
+
+/* 2. BOUTIQUE — Boutique Ejecutiva (Tinted header band + elevated 3 executive KPI cards on top) */
+.tpl-boutique { padding: 0 38px 24px !important; }
+.tpl-boutique.doc-a4-page--cont { padding: 26px 38px 24px !important; }
+.tpl-boutique .doc-zone-header {
+  background: var(--pdf-accent-soft);
+  border-bottom: 1.5px solid var(--pdf-accent-border);
+  margin: 0 -38px 16px;
+  padding: 24px 38px 18px;
+}
+.tpl-boutique .doc-title { color: var(--pdf-accent-color); font-size: 24px; }
+.tpl-boutique .hr-thick { display: none; }
+.tpl-boutique .doc-client-band { flex-direction: column-reverse; gap: 12px; }
+.tpl-boutique .doc-kpi-strip { gap: 12px; }
+.tpl-boutique .doc-kpi-card {
+  border-radius: 10px;
+  padding: 11px 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.tpl-boutique .doc-kpi-card--highlight {
+  background: var(--pdf-accent-color);
+  border-color: var(--pdf-accent-color);
+}
+.tpl-boutique .doc-kpi-card--highlight .doc-kpi-label,
+.tpl-boutique .doc-kpi-card--highlight .doc-kpi-value {
+  color: var(--pdf-accent-on, #ffffff);
+}
+.tpl-boutique .doc-recipient-card { border-radius: 10px; padding: 11px 14px; background: #f8fafc; }
+.tpl-boutique .doc-project-box { border-radius: 8px; background: var(--pdf-accent-soft); border-left-width: 4px; }
+.tpl-boutique .doc-payment-card { border-radius: 10px; background: #f8fafc; }
+.tpl-boutique .totales-cascade-table .tot-row-grand td:first-child { border-radius: 8px 0 0 8px; }
+.tpl-boutique .totales-cascade-table .tot-row-grand td:last-child { border-radius: 0 8px 8px 0; }
+
+/* 3. CRAFT — Maestro de Oficio & Obra (Technical spec sheet, structured cells & project dossier) */
+.tpl-craft { border-top: 6px solid #1e293b; }
+.tpl-craft .doc-zone-header {
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  padding: 14px 16px;
+  border-radius: 4px;
+}
+.tpl-craft .doc-title { font-size: 21px; color: #0f172a; }
+.tpl-craft .doc-num {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  background: #1e293b;
+  color: #ffffff;
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+}
+.tpl-craft .doc-num-label { color: #cbd5e1; }
+.tpl-craft .hr-thick { display: none; }
+.tpl-craft .doc-recipient-card { border: 1.5px solid #cbd5e1; border-radius: 4px; background: #ffffff; }
+.tpl-craft .doc-kpi-card { border: 1.5px solid #cbd5e1; border-radius: 4px; background: #f8fafc; }
+.tpl-craft .doc-kpi-card--highlight { background: var(--pdf-accent-tint); border-color: var(--pdf-accent-color); }
+.tpl-craft .doc-project-box {
+  border: 1.5px solid var(--pdf-accent-border);
+  border-left: 5px solid var(--pdf-accent-color);
+  background: var(--pdf-accent-soft);
+  padding: 10px 14px;
+  border-radius: 4px;
+}
+.tpl-craft .items-table-grid thead th,
+.tpl-craft .items-construction-grid thead th {
+  background: #1e293b;
+  color: #ffffff;
+  border-bottom: 2px solid var(--pdf-accent-color);
+}
+.tpl-craft .items-table-grid .parent-row td,
+.tpl-craft .constr-parent-row td {
+  background: #f1f5f9;
+  border-top: 1px solid #cbd5e1;
+  border-bottom: 1px solid #cbd5e1;
+}
+.tpl-craft .doc-conformity-box { border: 1.5px solid #1e293b; border-radius: 4px; }
+
+/* 4. LETTERHEAD — Papel Timbrado Contemporáneo (Left stationery rail + 2/3 airy right canvas) */
+.tpl-letterhead {
+  position: relative;
+  padding: 32px 34px 26px 232px !important;
+}
+.tpl-letterhead::before {
+  content: '';
+  position: absolute;
+  left: 208px;
+  top: 28px;
+  bottom: 28px;
+  width: 2px;
+  background: var(--pdf-accent-color);
+}
+.tpl-letterhead .doc-zone-header { display: block; margin-bottom: 14px; }
+.tpl-letterhead .doc-issuer-col {
+  position: absolute;
+  top: 32px;
+  left: 24px;
+  width: 170px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.tpl-letterhead .doc-logo { width: 64px; height: 64px; }
+.tpl-letterhead .doc-letterhead-merc {
+  display: block;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 7.5px;
+  line-height: 1.4;
+  color: #64748b;
+}
+.tpl-letterhead .doc-identity-col { text-align: left; max-width: none; }
+.tpl-letterhead .doc-title { font-size: 24px; color: var(--pdf-accent-color); }
+.tpl-letterhead .hr-thick { border-top: 1px solid #e2e8f0; }
+.tpl-letterhead .doc-client-band { flex-direction: column; gap: 10px; }
+.tpl-letterhead .doc-closing-grid { gap: 16px; }
+.tpl-letterhead .doc-closing-right { width: 232px; }
+.tpl-letterhead .doc-footer { flex-direction: column; align-items: stretch; gap: 10px; }
+.tpl-letterhead .doc-sif-seal { max-width: none; justify-content: space-between; }
+.doc-letterhead-cont-rail {
+  position: absolute;
+  top: 32px;
+  left: 24px;
+  width: 170px;
+  color: #475569;
+}
+.doc-lh-cont-name { font-size: 10px; font-weight: 700; color: #0f172a; margin-bottom: 2px; }
+.doc-lh-cont-nif { font-size: 8.5px; color: #64748b; }
+
+/* --- LOGO POSITIONS --- */
+.doc-issuer-col.logo-center {
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 6px !important;
+}
+.doc-issuer-col.logo-center .doc-logo { margin: 0 auto !important; }
+.doc-issuer-col.logo-center .doc-emisor { text-align: center !important; width: 100% !important; }
+.doc-issuer-col.logo-hidden .doc-logo { display: none !important; }

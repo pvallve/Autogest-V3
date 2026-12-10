@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Política de Privacidad y Protección de Datos (RGPD) · AUTOGEST</title>
+  <meta name="description" content="Política de Privacidad, Seguridad Local-First y Cumplimiento RGPD de AUTOGEST. Soberanía total del dato contable y fiscal sin servidores intermediarios." />
+  <meta name="robots" content="index, follow" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self';" />
+  <meta name="theme-color" content="#F7F5E8" />
+
+  <style>
+    /* ==========================================================================
+       TIPOGRAFÍA LOCAL AUTO-ALOJADA (CERO CONEXIONES EXTERNAS)
+       ========================================================================== */
+    @font-face {
+      font-family: 'Outfit';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('fonts/Outfit-Regular.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Outfit';
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+      src: url('fonts/Outfit-Medium.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Outfit';
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+      src: url('fonts/Outfit-SemiBold.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Outfit';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('fonts/Outfit-Bold.woff2') format('woff2');
+    }
+
+    :root {
+      --bg-main: #F7F5E8;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EFF1E4;
+      --border-color: #D5DAC0;
+      --primary: #2B6282;
+      --primary-accent: #367AA1;
+      --primary-soft: rgba(54, 122, 161, 0.1);
+      --text-main: #1E2529;
+      --text-secondary: #3D4850;
+      --text-muted: #55626B;
+      --success: #1E6B24;
+      --success-bg: rgba(30, 107, 36, 0.1);
+      --warning: #B45309;
+      --warning-bg: rgba(180, 83, 9, 0.1);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 10px rgba(30, 37, 41, 0.05);
+    }
+
+    body.dark-mode {
+      --bg-main: #121415;
+      --bg-card: #1A1D1E;
+      --bg-subtle: #232729;
+      --border-color: #2F3437;
+      --primary: #63B3ED;
+      --primary-accent: #4CA1D1;
+      --primary-soft: rgba(76, 161, 209, 0.14);
+      --text-main: #F3F5F7;
+      --text-secondary: #C8D1D8;
+      --text-muted: #9FA6AB;
+      --success: #4ADE80;
+      --success-bg: rgba(74, 222, 128, 0.12);
+      --warning: #FBBF24;
+      --warning-bg: rgba(251, 191, 36, 0.12);
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 600;
+    }
+
+    a:hover {
+      color: var(--primary-accent);
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    /* Header */
+    .priv-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .priv-header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-Identity {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 1.15rem;
+      min-height: 44px;
+    }
+
+    .brand-badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-action:hover {
+      border-color: var(--primary);
+      color: var(--text-main);
+    }
+
+    .btn-action-primary {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    body.dark-mode .btn-action-primary {
+      background-color: var(--primary);
+      color: #121415;
+    }
+
+    .btn-action-primary:hover {
+      opacity: 0.92;
+      color: #FFFFFF;
+    }
+
+    body.dark-mode .btn-action-primary:hover {
+      color: #121415;
+    }
+
+    /* Main Container */
+    .priv-main {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      flex: 1;
+    }
+
+    /* Hero Banner */
+    .priv-hero {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .priv-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background-color: var(--success-bg);
+      color: var(--success);
+    }
+
+    .date-pill {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .priv-title {
+      font-size: clamp(1.55rem, 3.5vw, 2.2rem);
+      line-height: 1.2;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .priv-lead {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      max-width: 820px;
+    }
+
+    /* Quick Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .summary-item {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .summary-item strong {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .summary-item span {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      display: block;
+      line-height: 1.45;
+    }
+
+    /* Table of Contents */
+    .toc-nav {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 24px;
+    }
+
+    .toc-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .toc-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px 16px;
+    }
+
+    .toc-list a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      font-size: 0.92rem;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .toc-list a:hover {
+      text-decoration: underline;
+    }
+
+    /* Content Sections */
+    .policy-section {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 84px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .policy-section h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .policy-section h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 16px 0 6px;
+    }
+
+    .policy-section p {
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      font-size: 0.96rem;
+    }
+
+    .policy-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .policy-list {
+      margin: 10px 0 14px 20px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .policy-list li {
+      margin-bottom: 8px;
+    }
+
+    .callout-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-top: 14px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .callout-box strong {
+      color: var(--text-main);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      background-color: var(--bg-subtle);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    /* Table */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      margin: 14px 0;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+
+    .perm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .perm-table th,
+    .perm-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+
+    .perm-table th {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .perm-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Footer */
+    .priv-footer {
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      padding: 24px 20px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .priv-footer-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .priv-header-inner {
+        padding: 10px 14px;
+      }
+      .priv-main {
+        padding: 20px 14px 48px;
+      }
+      .priv-hero,
+      .policy-section {
+        padding: 20px 16px;
+      }
+      .btn-action {
+        padding: 8px 10px;
+        font-size: 0.84rem;
+      }
+    }
+
+    @media print {
+      .priv-header,
+      .toc-nav {
+        display: none;
+      }
+      body {
+        background: #FFFFFF;
+        color: #000000;
+      }
+      .priv-hero,
+      .policy-section {
+        box-shadow: none;
+        border: 1px solid #CCCCCC;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="priv-header">
+    <div class="priv-header-inner">
+      <a href="index.html" class="brand-Identity" aria-label="Volver a AUTOGEST">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--primary);">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+        <span>AUTOGEST</span>
+        <span class="brand-badge">RGPD &amp; PRIVACIDAD</span>
+      </a>
+
+      <div class="header-controls">
+        <button type="button" id="theme-toggle" class="btn-action" aria-label="Cambiar modo de color claro u oscuro">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+          <span id="theme-label">Modo Oscuro</span>
+        </button>
+        <button type="button" id="print-btn" class="btn-action" aria-label="Imprimir o guardar en PDF esta política">
+          <span>Imprimir / PDF</span>
+        </button>
+        <a href="index.html" class="btn-action btn-action-primary">
+          <span>Volver a la App</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="priv-main">
+    <section class="priv-hero" aria-labelledby="page-title">
+      <div class="priv-meta-row">
+        <span class="status-pill">✓ Arquitectura 100% Local-First y Zero-Knowledge</span>
+        <span class="date-pill">Última actualización: Noviembre 2026 · Versión 2.9.49</span>
+      </div>
+      <h1 id="page-title" class="priv-title">Política de Privacidad, Seguridad y Protección de Datos (RGPD)</h1>
+      <p class="priv-lead">
+        En <strong>AUTOGEST</strong>, la privacidad no es una promesa contractual sino una garantía técnica de arquitectura. Tus facturas, presupuestos, gastos, clientes y libros fiscales se almacenan y procesan directamente en tu propio dispositivo, sin pasar por servidores centrales de nuestra propiedad.
+      </p>
+
+      <div class="summary-grid" role="list" aria-label="Resumen de garantías de privacidad">
+        <div class="summary-item" role="listitem">
+          <strong>0 Servidores Intermediarios</strong>
+          <span>Toda tu base de datos contable reside en el almacenamiento interno de tu dispositivo (IndexedDB).</span>
+        </div>
+        <div class="summary-item" role="listitem">
+          <strong>0 Fugas de IP o Rastreadores</strong>
+          <span>Sin cookies publicitarias, sin telemetría oculta y con tipografías auto-alojadas localmente.</span>
+        </div>
+        <div class="summary-item" role="listitem">
+          <strong>Cifrado AES-GCM 256 bits</strong>
+          <span>Las copias en la nube opcionales y claves API se cifran en origen con PBKDF2 (100.000 iteraciones).</span>
+        </div>
+        <div class="summary-item" role="listitem">
+          <strong>Control y Borrado Directo</strong>
+          <span>Puedes exportar o destruir la totalidad de tus datos locales y en la nube en cualquier instante.</span>
+        </div>
+      </div>
+    </section>
+
+    <nav class="toc-nav" aria-label="Índice de secciones de la Política de Privacidad">
+      <div class="toc-title">Índice de Contenidos</div>
+      <ul class="toc-list">
+        <li><a href="#arquitectura-local">1. Arquitectura Local-First y Datos Tratados</a></li>
+        <li><a href="#permisos-dispositivo">2. Permisos en Móvil (Google Play y App Store)</a></li>
+        <li><a href="#google-drive">3. Copia Opcional en Google Drive (appDataFolder)</a></li>
+        <li><a href="#ia-byok">4. Copiloto IA Opcional (BYOK) y Sanitización PII</a></li>
+        <li><a href="#derechos-rgpd">5. Derechos RGPD, Portabilidad y Supresión</a></li>
+        <li><a href="#contacto">6. Aviso Institucional, LSSI-CE y Contacto del Responsable</a></li>
+        <li><a href="#declaracion-responsable-sif">7. Declaración Responsable SIF (Art. 13 RD 1007/2023)</a></li>
+      </ul>
+    </nav>
+
+    <!-- SECCIÓN 1 -->
+    <section id="arquitectura-local" class="policy-section">
+      <div class="section-header">
+        <span class="section-num">1</span>
+        <h2>Arquitectura Local-First y Soberanía del Dato</h2>
+      </div>
+      <p>
+        En cumplimiento del Reglamento (UE) 2016/679 General de Protección de Datos (<strong>RGPD</strong>) y de la Ley Orgánica 3/2018 de Protección de Datos Personales y garantía de los derechos digitales (<strong>LOPDGDD</strong>), se informa al usuario de que <strong>AUTOGEST</strong> funciona bajo un paradigma estricto <em>Local-First</em> (procesamiento en el borde).
+      </p>
+      <ul class="policy-list">
+        <li><strong>Almacenamiento exclusivamente local:</strong> Los datos identificativos del usuario (nombre o razón social, NIF/CIF, domicilio fiscal), así como sus facturas emitidas, presupuestos, albaranes, gastos, recibos, contratos y agenda CRM de clientes y proveedores, se guardan únicamente dentro del almacenamiento interno del navegador o aplicación en su dispositivo (<code>IndexedDB</code> y <code>LocalStorage</code>).</li>
+        <li><strong>Ausencia de acceso por parte del desarrollador:</strong> El equipo desarrollador de AUTOGEST no dispone de servidores centrales de bases de datos de usuarios ni tiene acceso técnico, remoto ni desencriptado a la contabilidad o facturación generada en la aplicación.</li>
+        <li><strong>Tipografía local y cero fugas de dirección IP:</strong> Para evitar conexiones automáticas a servidores de terceros durante el arranque (como Google Fonts), AUTOGEST empaqueta y sirve localmente sus archivos tipográficos (familia <em>Outfit</em> en formato <code>.woff2</code>). De este modo, tu dirección IP nunca se transmite a terceros al abrir la aplicación.</li>
+      </ul>
+    </section>
+
+    <!-- SECCIÓN 2 -->
+    <section id="permisos-dispositivo" class="policy-section">
+      <div class="section-header">
+        <span class="section-num">2</span>
+        <h2>Permisos del Dispositivo y Cumplimiento Móvil (Android e iOS)</h2>
+      </div>
+      <p>
+        AUTOGEST aplica el principio de privilegio mínimo exigido por <strong>Google Play Console</strong> y <strong>Apple App Store Connect</strong>. La aplicación solicita únicamente los recursos estrictamente indispensables cuando el usuario ejecuta una acción que los requiere:
+      </p>
+
+      <div class="table-scroll">
+        <table class="perm-table">
+          <thead>
+            <tr>
+              <th>Permiso / Recurso</th>
+              <th>Finalidad Técnica</th>
+              <th>Garantía de Privacidad</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Cámara</strong><br /><code>android.permission.CAMERA</code></td>
+              <td>Fotografiar tickets de compra o facturas de gastos para extraer sus importes mediante OCR.</td>
+              <td>Solo se activa cuando el usuario pulsa el botón de escanear ticket. Nunca captura imágenes en segundo plano.</td>
+            </tr>
+            <tr>
+              <td><strong>Selector de Archivos e Imágenes</strong><br /><code>Photo Picker / &lt;input type="file"&gt;</code></td>
+              <td>Adjuntar el logotipo de la empresa, importar un ticket puntual o cargar una copia de seguridad.</td>
+              <td><strong>No se solicita el permiso masivo <code>READ_MEDIA_IMAGES</code>.</strong> El sistema operativo entrega a la app únicamente el archivo individual seleccionado por el usuario, manteniendo el resto de su galería fotográfica privada e inaccesible.</td>
+            </tr>
+            <tr>
+              <td><strong>Red / Internet</strong><br /><code>android.permission.INTERNET</code></td>
+              <td>Sincronización opcional con Google Drive/WebDAV, consultas opcionales BYOK IA y verificación de actualizaciones.</td>
+              <td>La aplicación es 100% funcional sin conexión a Internet (modo <em>Offline</em>). Ningún dato contable sale del dispositivo sin acción expresa del usuario.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3 -->
+    <section id="google-drive" class="policy-section">
+      <div class="section-header">
+        <span class="section-num">3</span>
+        <h2>Copia de Seguridad Opcional en Google Drive (<code>appDataFolder</code>) y WebDAV</h2>
+      </div>
+      <p>
+        Por defecto, las copias de seguridad se realizan en el propio dispositivo (en almacenamiento interno o en la carpeta física del disco duro elegida por el usuario). De forma <strong>100% opcional y voluntaria</strong>, el usuario puede activar la sincronización de copias de seguridad en su propia cuenta de Google Drive o servidor WebDAV:
+      </p>
+      <ul class="policy-list">
+        <li><strong>Alcance restringido (<code>drive.appdata</code>):</strong> Al conectar Google Drive mediante OAuth 2.0, AUTOGEST solicita exclusivamente el permiso restringido <code>https://www.googleapis.com/auth/drive.appdata</code>. Este alcance técnico impide que AUTOGEST vea, liste o modifique cualquier archivo o carpeta personal de tu Google Drive; la aplicación solo puede acceder a su propia carpeta oculta de sistema (<code>appDataFolder</code>).</li>
+        <li><strong>Cifrado en origen (Zero-Knowledge Cloud Backup):</strong> Antes de transmitirse a Google Drive o WebDAV, tu copia de seguridad se cifra localmente en tu dispositivo mediante <strong>AES-GCM de 256 bits</strong>, derivando la clave criptográfica a partir de tu PIN de seguridad mediante <strong>PBKDF2-SHA256 con 100.000 iteraciones</strong> y sal aleatoria.</li>
+        <li><strong>Derecho de supresión y desconexión inmediata:</strong> Puedes desvincular tu cuenta de Google Drive y eliminar de forma permanente los archivos de respaldo alojados en <code>appDataFolder</code> en cualquier momento desde el menú <em>Configuración &gt; Copias de Seguridad en la Nube</em> de AUTOGEST, o revocar el acceso directamente desde la configuración de seguridad de tu cuenta de Google (<a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">myaccount.google.com/permissions</a>).</li>
+      </ul>
+    </section>
+
+    <!-- SECCIÓN 4 -->
+    <section id="ia-byok" class="policy-section">
+      <div class="section-header">
+        <span class="section-num">4</span>
+        <h2>Copiloto de IA Opcional (Modelo BYOK) y Sanitización Local de PII</h2>
+      </div>
+      <p>
+        AUTOGEST incluye un asistente contable y fiscal local determinista que funciona sin conexión a Internet. Adicionalmente, ofrece la posibilidad opcional de conectar un modelo de lenguaje externo bajo la modalidad <strong>BYOK (<em>Bring Your Own Key</em>: usa tu propia clave API)</strong>:
+      </p>
+      <ul class="policy-list">
+        <li><strong>Desactivado por defecto y sin intermediarios:</strong> Si decides introducir tu propia clave de API (Google Gemini, OpenAI, Anthropic Claude, DeepSeek, Groq u Ollama en red local), esta se guarda cifrada con <strong>AES-GCM de 256 bits</strong> en el almacenamiento local de tu dispositivo. Las peticiones se realizan directamente desde tu dispositivo al proveedor seleccionado.</li>
+        <li><strong>Sanitización local de datos personales (Filtro Anti-PII):</strong> Antes de que cualquier consulta sea enviada al proveedor de IA externo que hayas configurado, el motor de privacidad de AUTOGEST ejecuta en tu dispositivo una capa de anonimización preventiva. Este filtro detecta y sustituye automáticamente identificadores personales sensibles (números de NIF/NIE/CIF, cuentas bancarias IBAN, números de teléfono, direcciones de correo electrónico y nombres propios de clientes o proveedores) por marcadores genéricos, enviando únicamente magnitudes numéricas agregadas o consultas técnicas anonimizadas.</li>
+      </ul>
+      <div class="callout-box">
+        <strong>Recomendación de máxima privacidad:</strong> Si utilizas el proveedor local <code>Ollama</code> en tu propio equipo (<code>localhost:11434</code>), incluso las consultas avanzadas de inteligencia artificial se procesan íntegramente dentro de tu hardware sin salir a Internet.
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5 -->
+    <section id="derechos-rgpd" class="policy-section">
+      <div class="section-header">
+        <span class="section-num">5</span>
+        <h2>Ejercicio de Derechos RGPD (Acceso, Portabilidad y Supresión)</h2>
+      </div>
+      <p>
+        De acuerdo con los artículos 15 a 22 del RGPD, tienes derecho de Acceso, Rectificación, Supresión (Derecho al Olvido), Limitación del tratamiento, Portabilidad de los datos y Oposición. Al ser el único poseedor técnico de tu base de datos en tu dispositivo, puedes ejecutar estos derechos de manera instantánea y autónoma sin necesidad de esperar trámites de terceros:
+      </p>
+      <ul class="policy-list">
+        <li><strong>Acceso y Rectificación:</strong> Puedes consultar y editar cualquier factura, gasto, perfil de empresa o ficha de contacto directamente desde los módulos de la aplicación.</li>
+        <li><strong>Portabilidad en formatos abiertos:</strong> Desde las secciones <em>Exportaciones e Informes</em> y <em>Copias de Seguridad</em>, puedes descargar en cualquier momento el 100% de tu información en formatos estándar legibles por máquina (<code>JSON</code>, <code>CSV</code>, <code>XLSX</code>, <code>PDF</code> y paquetes <code>.zip</code> con visor HTML autónomo).</li>
+        <li><strong>Derecho de Supresión Total (Borrado Definitivo):</strong> Desde <em>Configuración &gt; Zona de Peligro / Borrar Datos</em>, puedes ejecutar la destrucción inmediata y completa de todas las tablas de <code>IndexedDB</code>, preferencias de <code>LocalStorage</code> y claves de sesión, dejando el dispositivo limpio de cualquier rastro de información.</li>
+      </ul>
+    </section>
+
+    <!-- SECCIÓN 6 -->
+    <section id="contacto" class="policy-section">
+      <div class="section-header">
+        <span class="section-num">6</span>
+        <h2>Independencia Institucional y Contacto del Responsable</h2>
+      </div>
+      <h3>Exclusión de Vinculación Gubernamental</h3>
+      <p>
+        <strong>AUTOGEST es un software privado e independiente.</strong> No representa ni mantiene vinculación oficial con la Agencia Estatal de Administración Tributaria (AEAT), la Seguridad Social, las Haciendas Forales ni con ningún organismo gubernamental o administración pública de España ni de la Unión Europea. Las referencias a modelos fiscales (como Modelos 303, 130, 111, 115, 347 o 390), normativa de facturación (RD 1007/2023 Veri*Factu y Ley 18/2022 Crea y Crece) y convocatorias públicas proceden exclusivamente de fuentes oficiales públicas (<a href="https://sede.agenciatributaria.gob.es" target="_blank" rel="noopener noreferrer">sede.agenciatributaria.gob.es</a> y <a href="https://www.boe.es" target="_blank" rel="noopener noreferrer">boe.es</a>) con carácter informativo y auxiliar.
+      </p>
+
+      <h3>Identificación Legal (Art. 10 LSSI-CE) y Canal de Contacto</h3>
+      <p>
+        En cumplimiento del artículo 10 de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE) y del artículo 13 del RGPD, para cualquier consulta relacionada con esta Política de Privacidad, el tratamiento de datos, auditorías de seguridad o el ejercicio de tus derechos bajo el RGPD y la LOPDGDD, puedes comunicarte directamente a través de los siguientes canales oficiales:
+      </p>
+      <ul class="policy-list">
+        <li><strong>Denominación del Proyecto / Marca:</strong> AUTOGEST · Suite de Gestión y Facturación Local-First</li>
+        <li><strong>Titular / Razón Social (LSSI-CE Art. 10):</strong> <span id="legal-owner-name">AUTOGEST Software · Desarrollo Independiente en España</span></li>
+        <li><strong>NIF / CIF del Titular / Productor:</strong> <span id="legal-owner-nif">A disposición de usuarios y autoridades competentes mediante solicitud verificada en privacidad@autogest.app (Protección anti-scraping en repositorio público)</span></li>
+        <li><strong>Domicilio Fiscal / Notificaciones:</strong> <span id="legal-owner-address">España · Domicilio electrónico fehaciente: privacidad@autogest.app / soporte@autogest.app</span></li>
+        <li><strong>Correo electrónico de Privacidad y Protección de Datos (RGPD):</strong> <a href="mailto:privacidad@autogest.app">privacidad@autogest.app</a></li>
+        <li><strong>Soporte Técnico y Seguridad:</strong> <a href="mailto:soporte@autogest.app">soporte@autogest.app</a></li>
+        <li><strong>Sitio Web Oficial:</strong> <a href="https://autogest-v2.netlify.app" target="_blank" rel="noopener noreferrer">https://autogest-v2.netlify.app</a></li>
+      </ul>
+    </section>
+
+    <!-- SECCIÓN 7 -->
+    <section id="declaracion-responsable-sif" class="policy-section">
+      <div class="section-header">
+        <span class="section-num">7</span>
+        <h2>Declaración Responsable del Sistema Informático de Facturación (Art. 13 RD 1007/2023)</h2>
+      </div>
+      <p>
+        De conformidad con lo dispuesto en el <strong>artículo 13 del Real Decreto 1007/2023, de 5 de diciembre</strong> (Reglamento de los Sistemas Informáticos de Facturación — SIF), y las especificaciones técnicas de la <strong>Orden HAC/1177/2024</strong> (con adaptación al calendario prorrogado mediante el <strong>Real Decreto-ley 15/2025</strong>: entrada en vigor obligatoria el <strong>1 de enero de 2027</strong> para contribuyentes del Impuesto sobre Sociedades y el <strong>1 de julio de 2027</strong> para el resto de obligados tributarios en IRPF), se hace constar la siguiente ficha técnica certificada del sistema:
+      </p>
+      <ul class="policy-list">
+        <li><strong>Nombre del Sistema Informático:</strong> AUTOGEST</li>
+        <li><strong>Código Identificador del Sistema:</strong> <code>AUTOGEST-SIF-LOCAL</code></li>
+        <li><strong>Versión Vigente del Sistema Informático:</strong> <code id="legal-sif-version">2.9.49</code></li>
+        <li><strong>Identificación del Productor del Sistema:</strong> <span id="legal-producer-id">AUTOGEST Software · Desarrollo Independiente en España (Identificación fiscal del productor certificada y a disposición de la Administración Tributaria)</span> · Contacto técnico: <a href="mailto:soporte@autogest.app">soporte@autogest.app</a></li>
+        <li><strong>Modalidad de Funcionamiento:</strong> Sistema Informático de Facturación 100% Local-First (modalidad autónoma SIF offline con encadenamiento criptográfico secuencial mediante resumen <code>SHA-256</code> — campos <code>sifHash</code> / <code>prevHash</code>, bloqueo estricto de alteración y borrado de facturas selladas, emisión de facturas rectificativas en serie diferenciada <code>R-</code> y registro inmutable de eventos en <code>audit_log</code>).</li>
+        <li><strong>Alcance de la Declaración:</strong> El software garantiza localmente los principios de integridad, conservación, accesibilidad, legibilidad, trazabilidad e inalterabilidad previstos en el artículo 29.2.j) de la Ley 58/2003, General Tributaria, bajo la versión especificada y siempre que el usuario no manipule manualmente los almacenes internos de IndexedDB ni altere el código fuente ejecutado.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="priv-footer">
+    <div class="priv-footer-inner">
+      <div>
+        © 2024-2026 AUTOGEST. Cumplimiento estricto RGPD (UE) 2016/679 y LOPDGDD 3/2018.
+      </div>
+      <div>
+        <a href="index.html">Ir a AUTOGEST</a> · <a href="#page-title">Subir al inicio ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var body = document.body;
+      var toggleBtn = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
+      var themeLabel = document.getElementById('theme-label');
+      var printBtn = document.getElementById('print-btn');
+
+      function applyTheme(isDark) {
+        if (isDark) {
+          body.classList.add('dark-mode');
+          themeIcon.textContent = '☀️';
+          themeLabel.textContent = 'Modo Claro';
+        } else {
+          body.classList.remove('dark-mode');
+          themeIcon.textContent = '🌙';
+          themeLabel.textContent = 'Modo Oscuro';
+        }
+      }
+
+      try {
+        var savedTheme = localStorage.getItem('autogest_theme') || localStorage.getItem('landing-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(savedTheme === 'dark' || (!savedTheme && prefersDark));
+      } catch (e) {
+        applyTheme(false);
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          var isDarkNow = !body.classList.contains('dark-mode');
+          applyTheme(isDarkNow);
+          try {
+            localStorage.setItem('landing-theme', isDarkNow ? 'dark' : 'light');
+          } catch (e) {}
+        });
+      }
+
+      if (printBtn) {
+        printBtn.addEventListener('click', function () {
+          window.print();
+        });
+      }
+
+      // Parametrización limpia de titularidad legal LSSI-CE y Productor SIF (Art. 10 LSSI-CE / Art. 13 RD 1007/2023)
+      var LEGAL_OWNER_CONFIG = window.AUTOGEST_LEGAL_CONFIG || {
+        ownerName: 'AUTOGEST Software · Desarrollo Independiente en España',
+        ownerNif: 'A disposición de usuarios y autoridades competentes mediante solicitud verificada en privacidad@autogest.app (Protección anti-scraping en repositorio público)',
+        ownerAddress: 'España · Domicilio electrónico fehaciente: privacidad@autogest.app / soporte@autogest.app',
+        producerId: 'AUTOGEST Software · Desarrollo Independiente en España (Identificación fiscal del productor certificada y a disposición de la Administración Tributaria)'
+      };
+      var elName = document.getElementById('legal-owner-name');
+      var elNif = document.getElementById('legal-owner-nif');
+      var elAddr = document.getElementById('legal-owner-address');
+      var elProd = document.getElementById('legal-producer-id');
+      if (elName && LEGAL_OWNER_CONFIG.ownerName) elName.textContent = LEGAL_OWNER_CONFIG.ownerName;
+      if (elNif && LEGAL_OWNER_CONFIG.ownerNif) elNif.textContent = LEGAL_OWNER_CONFIG.ownerNif;
+      if (elAddr && LEGAL_OWNER_CONFIG.ownerAddress) elAddr.textContent = LEGAL_OWNER_CONFIG.ownerAddress;
+      if (elProd && LEGAL_OWNER_CONFIG.producerId) elProd.textContent = LEGAL_OWNER_CONFIG.producerId;
+    })();
+  </script>
+</body>
+</html>

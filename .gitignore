@@ -1,0 +1,34 @@
+# Local Netlify folder
+.netlify
+
+# Node
+node_modules/
+
+# Build directories
+dist/
+dist-mac/
+dist-win/
+dist-linux/
+www/dist/
+www_build/
+
+# Environment
+.env
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Test artifacts & root screenshots
+/*.png
+/test-results/
+tests_e2e/node_modules/
+tests_e2e/test-results/
+tests_e2e/*.png
+/INFO INTERNA/
+/BACKUPS/
+/PWA builder/
+*.exe
+*.apk
+
+.firebase/

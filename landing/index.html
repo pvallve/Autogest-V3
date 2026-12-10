@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AUTOGEST — Suite de Gestión y Cerebro Fiscal para Autónomos | 100% Privado y Local-First</title>
+  
+  <!-- SEO & Social Meta Tags -->
+  <meta name="description" content="Gestiona presupuestos, facturas, gastos e impuestos en tiempo real con AUTOGEST. 100% Privado, Local-First, sin suscripciones abusivas y adaptado a Veri*Factu y la Ley Crea y Crece.">
+  <meta name="keywords" content="facturacion autonomos, verifactu, ley crea y crece, reserva fiscal, modelo 303, modelo 130, software local first, autogest">
+  <meta name="author" content="AUTOGEST">
+  <link rel="canonical" href="https://autogest-oficial.web.app/">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://autogest-oficial.web.app/">
+  <meta property="og:title" content="AUTOGEST — Facturación y Cerebro Fiscal Autónomo">
+  <meta property="og:description" content="Tus datos son tuyos. No pagues para que los tenga otro. 100% Local-First y preparado para Veri*Factu.">
+  <meta property="og:image" content="https://autogest-oficial.web.app/assets/logo.png">
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AUTOGEST — Facturación y Fiscalidad Sin Ataduras">
+  <meta name="twitter:description" content="Soberanía de datos para autónomos y pymes. Sin cuotas mensuales y adaptado a las leyes fiscales 2024-2026.">
+  <meta name="twitter:image" content="https://autogest-oficial.web.app/assets/logo.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+  <link rel="apple-touch-icon" href="assets/logo.png">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css?v=3.0.0">
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "AUTOGEST",
+    "operatingSystem": "Windows, macOS, Android, Web",
+    "applicationCategory": "BusinessApplication",
+    "offers": {
+      "@type": "Offer",
+      "price": "0.00",
+      "priceCurrency": "EUR"
+    },
+    "description": "Suite integral de facturación, gestión y cálculo fiscal local-first para autónomos y pymes en España."
+  }
+  </script>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================== -->
+  <header class="site-nav">
+    <div class="container nav-container">
+      <a href="#" class="brand-link" aria-label="AUTOGEST Inicio">
+        <img src="assets/logo.png" alt="Logo de AUTOGEST" class="brand-logo-img">
+        <span>AUTOGEST</span>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#ventajas" class="nav-link">Ventajas</a></li>
+          <li><a href="#cockpit" class="nav-link">Simulador</a></li>
+          <li><a href="#comparativa" class="nav-link">Comparativa</a></li>
+          <li><a href="#descargas" class="nav-link">Descargas</a></li>
+          <li><a href="#faq" class="nav-link">Preguntas Frecuentes</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="theme-toggle-btn" class="btn-theme-toggle" aria-label="Cambiar tema día/noche">🌙</button>
+        <a href="#descargas" class="btn-nav-download">
+          <span>Descargar</span>
+          <span>↓</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==========================================================================
+         HERO SECTION
+         ========================================================================== -->
+    <section class="hero-section">
+      <div class="hero-glow-bg"></div>
+      <div class="container hero-content">
+        
+        <!-- Trust Badges -->
+        <div class="trust-pill-group">
+          <span class="trust-pill-dot"></span>
+          <span>Adaptado a Ley Crea y Crece & Veri*Factu (RD 1007/2023)</span>
+          <span class="trust-pill-divider"></span>
+          <span>🛡️ 100% Local-First & Zero-Knowledge</span>
+        </div>
+
+        <!-- Balanced & Dyslexia-Friendly Title (1 phrase per line on desktop) -->
+        <h1 class="hero-title">
+          <span class="hero-title-line">Tus datos son tuyos.</span>
+          <span class="hero-title-line hero-title-highlight">No pagues para que los tenga otro.</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          <strong>AUTOGEST</strong> es la aplicación de facturación, control de gastos, cálculo fiscal en tiempo real y buzón de ayudas públicas que vive en tu dispositivo. Rápida, ininterrumpida y con soberanía total para autónomos y micropymes.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="hero-cta-group">
+          <a id="hero-cta-btn" href="#descargas" class="btn-hero-primary">
+            <span id="hero-cta-text">Descargar gratis para Windows (.exe)</span>
+            <span>↓</span>
+          </a>
+          <a href="https://autogest-v2.netlify.app" target="_blank" rel="noopener" class="btn-hero-secondary">
+            <span>🌐 Probar versión Web al instante</span>
+          </a>
+        </div>
+
+        <!-- Trust Indicators -->
+        <div class="hero-guarantee">
+          <span class="hero-guarantee-item">✓ Sin registro obligatorio ni tarjeta</span>
+          <span class="hero-guarantee-item">✓ Funciona 100% sin internet</span>
+          <span class="hero-guarantee-item">✓ Cero fuga de datos fiscales</span>
+        </div>
+
+        <!-- ==========================================================================
+             COCKPIT MULTI-MODULE SIMULATOR & SLIDER
+             ========================================================================== -->
+        <div id="cockpit" class="cockpit-preview-wrapper">
+          <div class="cockpit-window-frame">
+            
+            <!-- Window Topbar -->
+            <div class="cockpit-window-header">
+              <div class="window-dots">
+                <span class="window-dot red"></span>
+                <span class="window-dot yellow"></span>
+                <span class="window-dot green"></span>
+              </div>
+              <div class="window-title-bar">
+                <span>🏛️ AUTOGEST — Simulador Interactivo de Suite</span>
+              </div>
+              <span class="window-status-pill">🟢 Local-First Protegido</span>
+            </div>
+
+            <!-- Segmented Module Selector / Slider Nav -->
+            <div class="cockpit-nav-bar">
+              <div class="cockpit-tabs-scroll">
+                <button class="cockpit-tab-btn active" data-tab="dashboard">
+                  <span>🏠 Dashboard</span>
+                </button>
+                <button class="cockpit-tab-btn" data-tab="ventas">
+                  <span>💼 Ventas & Facturas</span>
+                </button>
+                <button class="cockpit-tab-btn" data-tab="gastos">
+                  <span>💸 Gastos & Compras</span>
+                </button>
+                <button class="cockpit-tab-btn" data-tab="crm">
+                  <span>👥 Directorio CRM</span>
+                </button>
+              </div>
+              <div class="cockpit-slider-arrows">
+                <button class="cockpit-arrow-btn" id="cockpit-prev" aria-label="Módulo anterior">‹</button>
+                <button class="cockpit-arrow-btn" id="cockpit-next" aria-label="Siguiente módulo">›</button>
+              </div>
+            </div>
+
+            <!-- Body Container -->
+            <div class="cockpit-body">
+              
+              <!-- ----------------------------------------------------
+                   PANE 1: DASHBOARD (COCKPIT FINANCIERO)
+                   ---------------------------------------------------- -->
+              <div id="pane-dashboard" class="cockpit-pane active">
+                
+                <!-- Financial Summary 4 Cards -->
+                <div class="cockpit-summary-grid">
+                  <div class="cockpit-card">
+                    <div class="cockpit-card-label">
+                      <span>Facturación Trimestre (Q4)</span>
+                      <span>📈</span>
+                    </div>
+                    <div id="mock-invoiced-val" class="cockpit-card-val primary">8.450,00 €</div>
+                    <div class="cockpit-card-sub">Base imponible acumulada del periodo</div>
+                  </div>
+
+                  <div class="cockpit-card">
+                    <div class="cockpit-card-label">
+                      <span>Gastos Deducibles</span>
+                      <span>📉</span>
+                    </div>
+                    <div class="cockpit-card-val">2.120,40 €</div>
+                    <div class="cockpit-card-sub">Gastos operativos con IVA soportado</div>
+                  </div>
+
+                  <div class="cockpit-card" style="border-color: var(--success-border); background: var(--bg-card-subtle);">
+                    <div class="cockpit-card-label">
+                      <span style="color: var(--success); font-weight: 800;">🛡️ Reserva Fiscal Protegida</span>
+                      <span>⚖️</span>
+                    </div>
+                    <div id="mock-tax-reserve" class="cockpit-card-val success">2.215,00 €</div>
+                    <div class="cockpit-card-sub" style="color: var(--success); font-weight: 600;">
+                      Para Modelo 303 (IVA) + Modelo 130 (IRPF). ¡Cero sustos!
+                    </div>
+                  </div>
+
+                  <div class="cockpit-card">
+                    <div class="cockpit-card-label">
+                      <span>Sueldo Neto Disponible</span>
+                      <span>💰</span>
+                    </div>
+                    <div id="mock-net-salary" class="cockpit-card-val" style="color: var(--text-main);">4.114,60 €</div>
+                    <div class="cockpit-card-sub">Rendimiento real de bolsillo libre de impuestos</div>
+                  </div>
+                </div>
+
+                <!-- FAB Quick Action Bar (Strict Project Rules) -->
+                <div class="mock-fab-section">
+                  <div class="mock-fab-container">
+                    <button class="mock-fab-btn mock-fab-presupuesto" data-action="presupuesto" title="Crear presupuesto">
+                      <span>📄 + Presupuesto</span>
+                    </button>
+                    <button class="mock-fab-btn mock-fab-albaran" data-action="albaran" title="Crear albarán de entrega">
+                      <span>📋 + Albarán</span>
+                    </button>
+                    <button class="mock-fab-btn mock-fab-factura" data-action="factura" title="Simular emisión de factura">
+                      <span>🧾 + Factura</span>
+                    </button>
+                    <button class="mock-fab-btn mock-fab-gasto" data-action="gasto" title="Simular registro de gasto">
+                      <span>💸 + Gasto</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Veri*Factu Compliance Strip -->
+                <div class="mock-verifactu-strip">
+                  <div class="mock-verifactu-info">
+                    <div class="mock-qr-icon">📱</div>
+                    <div>
+                      <strong style="font-size: 13.5px; display: block;">Sistema Veri*Factu Integrado (RD 1007/2023)</strong>
+                      <span style="font-size: 12px; color: var(--text-dim);">
+                        Facturas con código QR reglamentario y registro inalterable encadenado.
+                      </span>
+                    </div>
+                  </div>
+                  <div class="mock-hash-text">
+                    SHA-256: 7f8a4...c4b1 (Válido)
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- ----------------------------------------------------
+                   PANE 2: VENTAS & FACTURAS
+                   ---------------------------------------------------- -->
+              <div id="pane-ventas" class="cockpit-pane">
+                <div class="mock-pane-header">
+                  <div class="mock-pane-title">
+                    <span>💼 Facturación & Presupuestos del Autónomo</span>
+                  </div>
+                  <div style="display: flex; gap: 8px;">
+                    <span class="mock-kpi-pill">Cobrado: <strong>6.610,00 €</strong></span>
+                    <span class="mock-kpi-pill" style="border-color: rgba(245, 124, 0, 0.4);">Pendiente: <strong style="color: var(--warning);">1.840,00 €</strong></span>
+                  </div>
+                </div>
+
+                <div class="mock-table-wrapper">
+                  <table class="mock-table">
+                    <thead>
+                      <tr>
+                        <th>Nº Factura</th>
+                        <th>Cliente</th>
+                        <th>Importe Total</th>
+                        <th>Estado</th>
+                        <th>Cumplimiento</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong style="font-family: var(--font-mono);">FAC-2026-048</strong></td>
+                        <td>Reformas & Construcción S.L.</td>
+                        <td><strong>3.450,00 €</strong></td>
+                        <td><span class="mock-tag mock-tag-success">🟢 Cobrada (Transf.)</span></td>
+                        <td><span class="mock-hash-text">QR Veri*Factu OK</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong style="font-family: var(--font-mono);">FAC-2026-049</strong></td>
+                        <td>Instalaciones Gómez Hermanos</td>
+                        <td><strong>1.840,00 €</strong></td>
+                        <td><span class="mock-tag mock-tag-warning">🟡 Pendiente (Vto: 15 d)</span></td>
+                        <td><span class="mock-hash-text">QR Veri*Factu OK</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong style="font-family: var(--font-mono);">FAC-2026-050</strong></td>
+                        <td>Pinturas y Decoración Norte</td>
+                        <td><strong>960,00 €</strong></td>
+                        <td><span class="mock-tag mock-tag-success">🟢 Cobrada (TPV)</span></td>
+                        <td><span class="mock-hash-text">QR Veri*Factu OK</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong style="font-family: var(--font-mono);">FAC-2026-051</strong></td>
+                        <td>Carlos Morales (Particular)</td>
+                        <td><strong>2.200,00 €</strong></td>
+                        <td><span class="mock-tag mock-tag-success">🟢 Cobrada (Bizum)</span></td>
+                        <td><span class="mock-hash-text">QR Veri*Factu OK</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- ----------------------------------------------------
+                   PANE 3: GASTOS & COMPRAS
+                   ---------------------------------------------------- -->
+              <div id="pane-gastos" class="cockpit-pane">
+                <div class="mock-pane-header">
+                  <div class="mock-pane-title">
+                    <span>💸 Control de Gastos & Facturas de Proveedor</span>
+                  </div>
+                  <div style="display: flex; gap: 8px;">
+                    <span class="mock-kpi-pill">Gastos Totales: <strong>2.120,40 €</strong></span>
+                    <span class="mock-kpi-pill" style="border-color: rgba(46, 125, 50, 0.4);">IVA Soportado: <strong style="color: var(--success);">368,00 €</strong></span>
+                  </div>
+                </div>
+
+                <div class="mock-table-wrapper">
+                  <table class="mock-table">
+                    <thead>
+                      <tr>
+                        <th>Nº Registro</th>
+                        <th>Concepto / Proveedor</th>
+                        <th>Importe</th>
+                        <th>IVA Soportado</th>
+                        <th>Afectación Fiscal</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong style="font-family: var(--font-mono);">GAS-112</strong></td>
+                        <td>Repsol - Gasoil Furgoneta de Trabajo</td>
+                        <td><strong>85,40 €</strong></td>
+                        <td>21% (14,82 €)</td>
+                        <td><span class="mock-tag mock-tag-success">100% Deducible</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong style="font-family: var(--font-mono);">GAS-113</strong></td>
+                        <td>Iberdrola - Electricidad Local / Taller</td>
+                        <td><strong>142,60 €</strong></td>
+                        <td>21% (24,75 €)</td>
+                        <td><span class="mock-tag mock-tag-success">100% Deducible</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong style="font-family: var(--font-mono);">GAS-114</strong></td>
+                        <td>Brico Centro - Materiales & Repuestos</td>
+                        <td><strong>520,00 €</strong></td>
+                        <td>21% (90,25 €)</td>
+                        <td><span class="mock-tag mock-tag-success">100% Deducible</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong style="font-family: var(--font-mono);">GAS-115</strong></td>
+                        <td>Zurich - Seguro Responsabilidad Civil</td>
+                        <td><strong>64,50 €</strong></td>
+                        <td>Exento (0,00 €)</td>
+                        <td><span class="mock-tag mock-tag-teal">Deducible IRPF</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong style="font-family: var(--font-mono);">GAS-116</strong></td>
+                        <td>Asesoría Fiscal & Laboral Mensual</td>
+                        <td><strong>120,00 €</strong></td>
+                        <td>21% (20,83 €)</td>
+                        <td><span class="mock-tag mock-tag-success">100% Deducible</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- ----------------------------------------------------
+                   PANE 4: DIRECTORIO CRM
+                   ---------------------------------------------------- -->
+              <div id="pane-crm" class="cockpit-pane">
+                <div class="mock-pane-header">
+                  <div class="mock-pane-title">
+                    <span>👥 Directorio CRM: Cartera y Saldos Vivos</span>
+                  </div>
+                  <div style="display: flex; gap: 8px;">
+                    <span class="mock-kpi-pill">Clientes: <strong>18</strong></span>
+                    <span class="mock-kpi-pill">Proveedores: <strong>12</strong></span>
+                  </div>
+                </div>
+
+                <div class="mock-crm-grid">
+                  <div class="mock-crm-card">
+                    <div>
+                      <div class="mock-crm-card-title">🏢 Reformas & Construcción S.L.</div>
+                      <div class="mock-crm-card-cif">CIF: B-84920184 • Madrid</div>
+                      <div class="mock-crm-metric">
+                        <span>Total Facturado:</span>
+                        <strong>6.900,00 €</strong>
+                      </div>
+                      <div class="mock-crm-metric">
+                        <span>Saldo Pendiente:</span>
+                        <strong style="color: var(--success);">0,00 €</strong>
+                      </div>
+                    </div>
+                    <span class="mock-tag mock-tag-success" style="align-self: flex-start; margin-top: 10px;">⭐ Cliente habitual</span>
+                  </div>
+
+                  <div class="mock-crm-card">
+                    <div>
+                      <div class="mock-crm-card-title">🏢 Instalaciones Gómez Hnos.</div>
+                      <div class="mock-crm-card-cif">CIF: B-28491029 • Valencia</div>
+                      <div class="mock-crm-metric">
+                        <span>Total Facturado:</span>
+                        <strong>3.640,00 €</strong>
+                      </div>
+                      <div class="mock-crm-metric">
+                        <span>Saldo Pendiente:</span>
+                        <strong style="color: var(--warning);">1.840,00 €</strong>
+                      </div>
+                    </div>
+                    <span class="mock-tag mock-tag-warning" style="align-self: flex-start; margin-top: 10px;">⏰ 1 Factura por cobrar</span>
+                  </div>
+
+                  <div class="mock-crm-card">
+                    <div>
+                      <div class="mock-crm-card-title">👤 Carlos Morales Vega</div>
+                      <div class="mock-crm-card-cif">NIF: 48291048P • Particular</div>
+                      <div class="mock-crm-metric">
+                        <span>Total Facturado:</span>
+                        <strong>2.200,00 €</strong>
+                      </div>
+                      <div class="mock-crm-metric">
+                        <span>Saldo Pendiente:</span>
+                        <strong style="color: var(--success);">0,00 €</strong>
+                      </div>
+                    </div>
+                    <span class="mock-tag mock-tag-teal" style="align-self: flex-start; margin-top: 10px;">👤 Particular</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Slider Dots -->
+            <div class="cockpit-slider-dots">
+              <span class="cockpit-dot active" title="Dashboard"></span>
+              <span class="cockpit-dot" title="Ventas"></span>
+              <span class="cockpit-dot" title="Gastos"></span>
+              <span class="cockpit-dot" title="CRM"></span>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         BENTO GRID: LOS 4 FACTORES DIFERENCIALES
+         ========================================================================== -->
+    <section id="ventajas" class="section">
+      <div class="container">
+        
+        <div class="section-header">
+          <span class="section-tag">Diferenciación Radical</span>
+          <h2 class="section-title">¿Por qué cambiarte a AUTOGEST?</h2>
+          <p class="section-subtitle">
+            Diseñado desde cero para resolver la angustia fiscal y operativa del autónomo español sin depender de servidores ajenos ni suscripciones confiscatorias.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          
+          <!-- Card 1: Local First & Zero Knowledge -->
+          <div class="bento-card bento-card-7">
+            <div>
+              <div class="bento-icon-wrapper" style="background: rgba(54, 122, 161, 0.12); color: var(--primary);">
+                🛡️
+              </div>
+              <h3 class="bento-title">Privacidad Radical: Tus datos nunca salen de tu equipo</h3>
+              <p class="bento-desc">
+                A diferencia de los programas tradicionales en la nube, en AUTOGEST no hay servidores centrales donde se almacenen tus listas de clientes, precios o márgenes. Todo se computa y guarda localmente en tu dispositivo mediante IndexedDB y cifrado militar.
+              </p>
+            </div>
+            <ul class="bento-feature-list">
+              <li class="bento-feature-item">
+                <span class="icon-check">✓</span>
+                <span>Arquitectura <em>Local-First & Zero-Knowledge</em> real.</span>
+              </li>
+              <li class="bento-feature-item">
+                <span class="icon-check">✓</span>
+                <span>Cero caídas de servidores: funciona 100% offline en aviones, obras o almacenes.</span>
+              </li>
+              <li class="bento-feature-item">
+                <span class="icon-check">✓</span>
+                <span>Copias de seguridad en archivos ZIP estándar legibles en cualquier navegador.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Card 2: Reserva Fiscal -->
+          <div class="bento-card bento-card-5">
+            <div>
+              <div class="bento-icon-wrapper" style="background: rgba(46, 125, 50, 0.12); color: var(--success);">
+                ⚖️
+              </div>
+              <h3 class="bento-title">Reserva Fiscal en Vivo: Cero pánico al fin de trimestre</h3>
+              <p class="bento-desc">
+                ¿Cuánto dinero de tu cuenta es realmente tuyo? AUTOGEST calcula al céntimo tus Modelos 303 (IVA) y 130 (IRPF) en tiempo real con cada factura emitida y gasto registrado.
+              </p>
+            </div>
+            <ul class="bento-feature-list">
+              <li class="bento-feature-item">
+                <span class="icon-check">✓</span>
+                <span>Separación automática de IVA devengado vs soportado.</span>
+              </li>
+              <li class="bento-feature-item">
+                <span class="icon-check">✓</span>
+                <span>Previsión exacta del pago a Hacienda del día 20.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Card 3: Veri*Factu & Crea y Crece -->
+          <div class="bento-card bento-card-6">
+            <div>
+              <div class="bento-icon-wrapper" style="background: rgba(245, 124, 0, 0.12); color: var(--warning);">
+                📜
+              </div>
+              <h3 class="bento-title">Cumplimiento Técnico Tributario 2024-2026</h3>
+              <p class="bento-desc">
+                Totalmente adaptado a la <strong>Ley Crea y Crece</strong> (Factura electrónica B2B obligatoria) y al reglamento <strong>Veri*Factu (RD 1007/2023)</strong> con códigos QR tributarios y registro inalterable con encadenamiento hash.
+              </p>
+            </div>
+            <ul class="bento-feature-list">
+              <li class="bento-feature-item">
+                <span class="icon-check">✓</span>
+                <span>Facturas con código QR normativo y huella digital SHA-256.</span>
+              </li>
+              <li class="bento-feature-item">
+                <span class="icon-check">✓</span>
+                <span>Exportación oficial a formatos Facturae, PDF y Excel.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Card 4: Buzón Inteligente de Ayudas -->
+          <div class="bento-card bento-card-6">
+            <div>
+              <div class="bento-icon-wrapper" style="background: rgba(13, 148, 136, 0.12); color: var(--teal);">
+                🎁
+              </div>
+              <h3 class="bento-title">Buzón Inteligente de Ayudas Públicas a Coste Cero</h3>
+              <p class="bento-desc">
+                Rastreo y emparejamiento 100% local de convocatorias estatales (BDNS, BOE), autonómicas y fondos europeos según tu IAE, facturación y empleados. Te avisa de subvenciones sin intermediarios que se queden un porcentaje.
+              </p>
+            </div>
+            <ul class="bento-feature-list">
+              <li class="bento-feature-item">
+                <span class="icon-check">✓</span>
+                <span>Detección de Kit Digital, Cuota Cero y deducciones energéticas.</span>
+              </li>
+              <li class="bento-feature-item">
+                <span class="icon-check">✓</span>
+                <span>Matching automático en tu PC sin transferir datos privados a internet.</span>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         COMPARISON TABLE (AUTOGEST VS CLOUD SAAS)
+         ========================================================================== -->
+    <section id="comparativa" class="section" style="background: var(--bg-card-subtle);">
+      <div class="container">
+        
+        <div class="section-header">
+          <span class="section-tag">Libérate de suscripciones</span>
+          <h2 class="section-title">AUTOGEST vs. Software Tradicional en la Nube</h2>
+          <p class="section-subtitle">
+            Comprueba la diferencia entre alquilar tu contabilidad y poseer las llaves de tu negocio.
+          </p>
+        </div>
+
+        <div class="comparison-wrapper">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th style="width: 34%;">Característica</th>
+                <th class="col-autogest" style="width: 36%;">🚀 AUTOGEST</th>
+                <th style="width: 30%;">☁️ Software en la Nube (Holded, Quipu...)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Coste de uso</strong></td>
+                <td class="col-autogest">
+                  <span class="comp-badge-win">✅ 0 € / Sin cuotas mensuales</span>
+                </td>
+                <td>
+                  <span class="comp-badge-fail">❌ 360 € a 600 € al año + IVA</span>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>¿Dónde residen tus datos?</strong></td>
+                <td class="col-autogest">
+                  <span class="comp-badge-win">✅ En tu propio disco duro / móvil</span>
+                </td>
+                <td>
+                  <span class="comp-badge-fail">❌ Servidores ajenos de multinacionales</span>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>¿Funciona sin conexión a internet?</strong></td>
+                <td class="col-autogest">
+                  <span class="comp-badge-win">✅ 100% Operativo sin red</span>
+                </td>
+                <td>
+                  <span class="comp-badge-fail">❌ Quedas bloqueado si no hay señal</span>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Subidas de precio unilaterales</strong></td>
+                <td class="col-autogest">
+                  <span class="comp-badge-win">✅ Imposible (La app te pertenece)</span>
+                </td>
+                <td>
+                  <span class="comp-badge-fail">❌ Subidas habituales año tras año</span>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Cumplimiento Veri*Factu y Crea y Crece</strong></td>
+                <td class="col-autogest">
+                  <span class="comp-badge-win">✅ Integrado de forma nativa</span>
+                </td>
+                <td>
+                  <span class="comp-badge-fail">⚠️ Requiere planes superiores más caros</span>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Independencia del proveedor</strong></td>
+                <td class="col-autogest">
+                  <span class="comp-badge-win">✅ Backups ZIP con Visor HTML universal</span>
+                </td>
+                <td>
+                  <span class="comp-badge-fail">❌ Si cancelas, pierdes acceso a tus datos</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         DOWNLOAD HUB MULTIDISPOSITIVO
+         ========================================================================== -->
+    <section id="descargas" class="section download-section">
+      <div class="container">
+        
+        <div class="section-header">
+          <span class="section-tag">Instalación Inmediata</span>
+          <h2 class="section-title">Elige tu plataforma y toma el control</h2>
+          <p class="section-subtitle">
+            Disponible para ordenadores de sobremesa, portátiles, tablets y smartphones. Instala la app nativa o úsala directamente desde cualquier navegador moderno.
+          </p>
+        </div>
+
+        <div class="download-grid">
+          
+          <!-- Windows Card -->
+          <div id="dl-windows" class="download-card">
+            <div class="download-os-icon">🪟</div>
+            <h3 class="download-os-title">Windows</h3>
+            <span class="download-os-ext">Instalador .exe</span>
+            <p class="download-os-spec">Windows 10, 11 o superior (64-bit). Rendimiento ultra-rápido de escritorio.</p>
+            <a href="https://github.com/pvallve/Autogest-V2/releases/download/latest-build/AUTOGEST-Setup.exe" class="btn-download-action">
+              <span>Descargar .exe</span>
+              <span>↓</span>
+            </a>
+          </div>
+
+          <!-- Mac Card -->
+          <div id="dl-mac" class="download-card">
+            <div class="download-os-icon">🍏</div>
+            <h3 class="download-os-title">macOS</h3>
+            <span class="download-os-ext">Web App PWA (.dmg en firma)</span>
+            <p class="download-os-spec">macOS Catalina o superior (Apple Silicon &amp; Intel). Ejecútalo vía Web App instalable mientras ultimamos la firma Apple del paquete .dmg.</p>
+            <a href="https://autogest-v2.netlify.app" target="_blank" rel="noopener" class="btn-download-action btn-download-web">
+              <span>Abrir Web App</span>
+              <span>↗</span>
+            </a>
+          </div>
+
+          <!-- Android Card -->
+          <div id="dl-android" class="download-card">
+            <div class="download-os-icon">🤖</div>
+            <h3 class="download-os-title">Android</h3>
+            <span class="download-os-ext">Paquete .apk</span>
+            <p class="download-os-spec">Android 7.0 o superior. Con cámara nativa para escaneo de tickets y gastos.</p>
+            <a href="https://autogest-v2.netlify.app/AUTOGEST.apk" class="btn-download-action">
+              <span>Descargar .apk</span>
+              <span>↓</span>
+            </a>
+          </div>
+
+          <!-- Web PWA Card -->
+          <div id="dl-web" class="download-card">
+            <div class="download-os-icon">🌐</div>
+            <h3 class="download-os-title">Web App (PWA)</h3>
+            <span class="download-os-ext">Sin instalación</span>
+            <p class="download-os-spec">Accede desde Chrome, Safari, Edge o Firefox al instante sin descargar nada.</p>
+            <a href="https://autogest-v2.netlify.app" target="_blank" rel="noopener" class="btn-download-action btn-download-web">
+              <span>Abrir en navegador</span>
+              <span>↗</span>
+            </a>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         FAQ SECTION
+         ========================================================================== -->
+    <section id="faq" class="section">
+      <div class="container">
+        
+        <div class="section-header">
+          <span class="section-tag">Resolvemos tus dudas</span>
+          <h2 class="section-title">Preguntas Frecuentes</h2>
+          <p class="section-subtitle">
+            Transparencia total sobre cómo funciona AUTOGEST y por qué es seguro para tu negocio.
+          </p>
+        </div>
+
+        <div class="faq-grid">
+          
+          <div class="faq-item active">
+            <button class="faq-question">
+              <span>¿Por qué el núcleo de AUTOGEST es gratuito y sin cuotas por tus datos?</span>
+              <span class="faq-icon-arrow">▼</span>
+            </button>
+            <div class="faq-answer">
+              <p>
+                A diferencia de los programas en la nube que deben pagar granjas de servidores para alojar los datos de millones de clientes, AUTOGEST utiliza una arquitectura <strong>Local-First</strong>. La aplicación corre directamente en el hardware de tu ordenador o teléfono móvil, por lo que nuestro coste base de servidores por tu operativa diaria es prácticamente cero y todas las herramientas esenciales (facturación, gastos, impuestos y radar de ayudas) son gratuitas sin permanencias ni ataduras por tus datos.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>¿Cumple realmente con las exigencias de Hacienda (Veri*Factu y Ley Crea y Crece)?</span>
+              <span class="faq-icon-arrow">▼</span>
+            </button>
+            <div class="faq-answer">
+              <p>
+                Sí, al 100%. AUTOGEST incorpora el motor normativo según el RD 1007/2023 (reglamento de sistemas informáticos de facturación - Veri*Factu). Cada factura emitida genera su código QR tributario y se encadena mediante huellas criptográficas SHA-256 para asegurar la inalterabilidad e integridad de los registros. Además, exporta en los formatos oficiales requeridos por la Ley Crea y Crece para facturación electrónica B2B.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>¿Qué ocurre si se rompe mi ordenador o pierdo el móvil?</span>
+              <span class="faq-icon-arrow">▼</span>
+            </button>
+            <div class="faq-answer">
+              <p>
+                AUTOGEST incluye un centro de copias de seguridad automáticas y manuales con cifrado AES-256. Al exportar tu backup obtienes un archivo <code>.zip</code> que incluye tu base de datos y un <strong>Visor HTML autónomo</strong>. Eso significa que incluso en caso de emergencia, puedes descomprimir ese archivo en cualquier ordenador del mundo y consultar o imprimir tus facturas directamente desde un navegador web, sin depender siquiera de que AUTOGEST siga existiendo.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>¿Puedo utilizarlo sin internet en mi furgoneta, obra o taller?</span>
+              <span class="faq-icon-arrow">▼</span>
+            </button>
+            <div class="faq-answer">
+              <p>
+                Por supuesto. La aplicación ha sido concebida específicamente para autónomos en movilidad. No necesitas cobertura ni Wi-Fi para emitir presupuestos, albaranes, facturas o calcular tu reserva de impuestos. Cuando recuperes la conexión, puedes sincronizar o compartir tus PDFs por WhatsApp o correo con total normalidad.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>¿Puedo importar mis clientes y facturas de otro programa?</span>
+              <span class="faq-icon-arrow">▼</span>
+            </button>
+            <div class="faq-answer">
+              <p>
+                Sí. Dispones de plantillas de importación masiva en Excel (XLSX y CSV) para importar tu catálogo de artículos, tarifas, cartera de clientes y proveedores en menos de dos minutos.
+              </p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         FINAL CTA BANNER
+         ========================================================================== -->
+    <section class="container">
+      <div class="cta-banner">
+        <h2 class="cta-banner-title">Recupera la soberanía de tu negocio hoy</h2>
+        <p class="cta-banner-desc">
+          Únete a los autónomos y pymes que gestionan sus cuentas sin miedo al día 20 y sin pagar peajes a multinacionales en la nube.
+        </p>
+        <div class="hero-cta-group" style="margin-bottom: 0;">
+          <a href="#descargas" class="btn-hero-primary" style="background: #FFFFFF; color: #1E2529; box-shadow: 0 10px 25px rgba(0,0,0,0.25);">
+            <span>Descargar AUTOGEST</span>
+            <span>↓</span>
+          </a>
+          <a href="https://autogest-v2.netlify.app" target="_blank" rel="noopener" class="btn-hero-secondary" style="background: transparent; color: #FFFFFF; border-color: rgba(255,255,255,0.3);">
+            <span>Probar versión Web</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================================================================
+       SITE FOOTER
+       ========================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      
+      <div class="footer-grid">
+        
+        <div>
+          <a href="#" class="brand-link" style="margin-bottom: 14px;">
+            <img src="assets/logo.png" alt="Logo de AUTOGEST" class="brand-logo-img">
+            <span>AUTOGEST</span>
+          </a>
+          <p style="font-size: 14px; line-height: 1.6; color: var(--text-dim); max-width: 320px;">
+            La suite integral de gestión y cerebro tributario local-first. Diseñado con rigor contable para el autónomo y la micropyme en España.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Plataformas</h4>
+          <ul class="footer-link-list">
+            <li><a href="https://github.com/pvallve/Autogest-V2/releases/download/latest-build/AUTOGEST-Setup.exe">Windows (.exe)</a></li>
+            <li><a href="https://autogest-v2.netlify.app" target="_blank" rel="noopener">macOS (Web App / PWA)</a></li>
+            <li><a href="https://autogest-v2.netlify.app/AUTOGEST.apk">Android (.apk)</a></li>
+            <li><a href="https://autogest-v2.netlify.app" target="_blank" rel="noopener">Web App (PWA)</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Normativa y Privacidad</h4>
+          <ul class="footer-link-list">
+            <li><a href="privacidad.html">Política de Privacidad (RGPD)</a></li>
+            <li><a href="#ventajas">Reglamento Veri*Factu</a></li>
+            <li><a href="#ventajas">Ley Crea y Crece</a></li>
+            <li><a href="#cockpit">Modelos 303 y 130</a></li>
+            <li><a href="#ventajas">Buzón de Subvenciones</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-col-title">Soberanía del Dato</h4>
+          <p style="font-size: 13px; line-height: 1.6; color: var(--text-dim);">
+            AUTOGEST no comercializa ni procesa tus datos en servidores remotos. Tu información fiscal y financiera es exclusivamente tuya y se mantiene cifrada en tu hardware.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <div>
+          © 2024–2026 AUTOGEST. Todos los derechos reservados. · <a href="privacidad.html" style="color: var(--primary); text-decoration: underline;">Política de Privacidad y RGPD</a> · <a href="privacidad.html#contacto" style="color: var(--primary); text-decoration: underline;">Aviso Legal e Independencia Institucional (LSSI-CE)</a>
+        </div>
+        <div>
+          Software privado e independiente sin vinculación con organismos públicos (AEAT / SS). Contacto: <a href="mailto:soporte@autogest.app" style="color: var(--primary); text-decoration: underline;">soporte@autogest.app</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Core JavaScript -->
+  <script src="app.js?v=3.0.1"></script>
+</body>
+</html>

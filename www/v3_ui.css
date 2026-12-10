@@ -1,0 +1,1101 @@
+/* ==========================================================================
+   AUTOGEST V3 — FinTech Neutro (Opción A) Master UI Layer
+   Owner: @uiux
+   Scope: Exclusively loaded after styles.css & v2.css in AUTOGEST V3
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS — FINTECH NEUTRO (LIGHT) & CALIBRATED DARK MODE
+   -------------------------------------------------------------------------- */
+:root,
+body.light-mode {
+  --bg-main: #F6F7F9;
+  --bg-card: #FFFFFF;
+  --bg-surface-subtle: #F8FAFC;
+  --bg-input: #F8FAFC;
+  --bg-input-focus: #FFFFFF;
+  --border-color: #E2E8F0;
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --primary: #367AA1;
+  --primary-hover: #2B6282;
+  --on-primary: #FFFFFF;
+  --text-main: #0F172A;
+  --text-dim: #475569; /* >= 4.5:1 contrast on #FFFFFF and #F6F7F9 */
+  --danger: #DC2626;
+  --danger-bg: rgba(220, 38, 38, 0.08);
+  --success: #15803D;
+  --success-bg: rgba(21, 128, 61, 0.09);
+  --info: #1D4ED8;
+  --info-bg: rgba(29, 78, 216, 0.08);
+  --warning: #B45309;
+  --warning-text: #92400E;
+  --warning-bg: rgba(217, 119, 6, 0.10);
+  --v3-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.03);
+  --v3-shadow-popover: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+body.dark-mode {
+  --bg-main: #0F1418;
+  --bg-card: #171D22;
+  --bg-surface-subtle: #1D252B;
+  --bg-input: #1E262D;
+  --bg-input-focus: #252E36;
+  --border-color: #2A343D;
+  --border-subtle: rgba(248, 250, 252, 0.08);
+  --primary: #4CA1D1;
+  --primary-hover: #64B5E3;
+  --on-primary: #07131D;
+  --text-main: #F8FAFC;
+  --text-dim: #94A3B8; /* >= 4.5:1 contrast on #171D22 and #0F1418 */
+  --danger: #F87171;
+  --danger-bg: rgba(248, 113, 113, 0.12);
+  --success: #34D399;
+  --success-bg: rgba(52, 211, 153, 0.12);
+  --info: #60A5FA;
+  --info-bg: rgba(96, 165, 250, 0.12);
+  --warning: #FBBF24;
+  --warning-text: #FDE68A;
+  --warning-bg: rgba(251, 191, 36, 0.14);
+  --v3-shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --v3-shadow-popover: 0 16px 36px rgba(0, 0, 0, 0.55);
+}
+
+/* Chromatic theme compatibility: keep FinTech clean surfaces, preserve --primary */
+body.light-mode.theme-emerald { --primary: #15803D; --primary-hover: #166534; }
+body.light-mode.theme-sapphire { --primary: #1D4ED8; --primary-hover: #1E40AF; }
+body.light-mode.theme-amethyst { --primary: #7E22CE; --primary-hover: #6B21A8; }
+
+body.light-mode[class*="theme-"] .billing-card,
+body.dark-mode[class*="theme-"] .billing-card {
+  background: var(--bg-card) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Base Shell & Tabular Numerals */
+body.v2-app-shell {
+  background-color: var(--bg-main) !important;
+  color: var(--text-main) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ag-val-hero,
+.ag-val-main,
+.ag-val-sub,
+.stat-val,
+.v3-king-amount,
+.v3-pulse-total,
+#dash-facturado,
+#dash-gastos,
+#dash-beneficio,
+#dash-liquidez,
+#dash-tax-total,
+#dash-hucha-disponible,
+#gastos-list-total,
+#agenda-caja-comprometida {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   2. SURFACE SYSTEM (NO HEAVY NESTED BOXES OR PERMANENT COLOR STRIPES)
+   -------------------------------------------------------------------------- */
+body.v2-app-shell :is(.card, .billing-card, .stat-card, .checklist-card, .ag-card) {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--v3-shadow-card) !important;
+  padding: 20px;
+}
+
+body.v2-app-shell .ag-card--compact,
+body.v2-app-shell .ag-card.ag-card--compact {
+  padding: 16px !important;
+}
+
+body.v2-app-shell .ag-card--featured {
+  border-color: rgba(54, 122, 161, 0.25) !important;
+}
+
+/* Remove permanent rainbow left borders unless explicitly urgent */
+body.v2-app-shell .ag-card--accent:not(.is-urgent),
+body.v2-app-shell .ag-card--accent-info:not(.is-urgent),
+body.v2-app-shell .ag-card--accent-warning:not(.is-urgent),
+body.v2-app-shell .ag-card--accent-success:not(.is-urgent),
+body.v2-app-shell #dash-fiscal-widget:not(.is-urgent),
+body.v2-app-shell #dash-ap-widget:not(.is-urgent) {
+  border-left: 1px solid var(--border-color) !important;
+}
+
+body.v2-app-shell .is-urgent {
+  border-left: 4px solid var(--danger) !important;
+}
+
+/* Sentence-case readable section titles & clean inputs */
+body.v2-app-shell .card-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--text-main);
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body.v2-app-shell .ag-label {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--text-dim) !important;
+}
+
+body.v2-app-shell input[type="text"],
+body.v2-app-shell input[type="number"],
+body.v2-app-shell input[type="date"],
+body.v2-app-shell input[type="email"],
+body.v2-app-shell input[type="tel"],
+body.v2-app-shell input[type="password"],
+body.v2-app-shell select,
+body.v2-app-shell textarea {
+  background-color: var(--bg-input);
+  border-color: var(--border-color);
+  color: var(--text-main);
+  border-radius: 10px;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.v2-app-shell input:focus,
+body.v2-app-shell select:focus,
+body.v2-app-shell textarea:focus {
+  background-color: var(--bg-input-focus);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(54, 122, 161, 0.14);
+}
+
+/* --------------------------------------------------------------------------
+   3. SEMANTIC SQUIRCLES & WATERMARKS
+   -------------------------------------------------------------------------- */
+.ag-squircle {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ag-squircle--sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.ag-squircle--primary { background: rgba(54, 122, 161, 0.12); color: var(--primary); }
+.ag-squircle--success { background: var(--success-bg); color: var(--success); }
+.ag-squircle--info    { background: var(--info-bg); color: var(--info); }
+.ag-squircle--warning { background: var(--warning-bg); color: var(--warning); }
+.ag-squircle--danger  { background: var(--danger-bg); color: var(--danger); }
+
+.v3-card-watermark {
+  position: absolute;
+  right: -8px;
+  bottom: -12px;
+  width: 116px;
+  height: 116px;
+  opacity: 0.04;
+  pointer-events: none;
+  color: var(--primary);
+  z-index: 0;
+}
+
+body.dark-mode .v3-card-watermark {
+  opacity: 0.06;
+}
+
+#dash-tax-preview-block > *:not(.v3-card-watermark) {
+  position: relative;
+  z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   4. HEADER, SIDEBAR BRAND & + NUEVO QUICK MENU
+   -------------------------------------------------------------------------- */
+.v2-header {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  height: 58px;
+  padding: 0 16px;
+}
+
+body.dark-mode .v2-header {
+  background: rgba(23, 29, 34, 0.92) !important;
+}
+
+.v3-header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.v3-brand-mark {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.v3-brand-wordmark,
+.header-title .v3-brand-wordmark {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.v3-brand-badge,
+.header-title .v3-brand-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(54, 122, 161, 0.12);
+  color: var(--primary);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.v3-header-view-title,
+.header-title .v3-header-view-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v3-sidebar-brand {
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .v3-sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 10px 16px 10px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border-subtle);
+    cursor: pointer;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .v3-header-brand .v3-brand-mark,
+  .v3-header-brand .v3-brand-wordmark,
+  .v3-header-brand .v3-brand-badge {
+    display: none;
+  }
+}
+
+@media (max-width: 991px) {
+  .v3-header-view-title {
+    display: none;
+  }
+}
+
+/* Quick Action Dropdown (+ Nuevo) */
+.v3-quick-new-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.v3-btn-quick-new {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: none;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  position: relative;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+  box-shadow: 0 2px 8px rgba(54, 122, 161, 0.24);
+}
+
+.v3-btn-quick-new::after {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
+  min-height: 44px;
+}
+
+.v3-btn-quick-new:hover {
+  background: var(--primary-hover);
+}
+
+.v3-btn-quick-new:active {
+  transform: scale(0.97);
+}
+
+.v3-quick-new-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 224px;
+  max-width: calc(100vw - 24px);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: var(--v3-shadow-popover);
+  z-index: 980;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.v3-quick-new-menu[hidden] {
+  display: none !important;
+}
+
+.v3-quick-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.v3-quick-item:hover,
+.v3-quick-item:focus-visible {
+  background: var(--bg-surface-subtle);
+  outline: none;
+}
+
+/* Backup Health Badge (D2: Serene Cloud in green/yellow, explicit red in status-red) */
+.v2-header .backup-health-badge {
+  height: 36px !important;
+  min-width: 36px;
+  border-radius: 10px !important;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-dim);
+  padding: 0 10px !important;
+  position: relative;
+}
+
+.v2-header .backup-health-badge.status-green,
+.v2-header .backup-health-badge.status-yellow {
+  width: 36px !important;
+  padding: 0 !important;
+  background: transparent;
+  border-color: transparent;
+}
+
+.v2-header .backup-health-badge.status-green .backup-health-label,
+.v2-header .backup-health-badge.status-yellow .backup-health-label {
+  display: none !important;
+}
+
+.v2-header .backup-health-badge.status-green .backup-health-dot,
+.v2-header .backup-health-badge.status-yellow .backup-health-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--bg-card);
+  box-shadow: none;
+}
+
+.v2-header .backup-health-badge.status-red {
+  background: var(--danger-bg);
+  border-color: rgba(220, 38, 38, 0.35);
+  color: var(--danger);
+}
+
+.v2-header .backup-health-badge.status-red .backup-health-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--danger);
+}
+
+@media (max-width: 520px) {
+  .v2-header {
+    padding: 0 10px !important;
+  }
+  .v3-header-brand {
+    gap: 5px;
+    flex-shrink: 1;
+  }
+  .v3-brand-mark {
+    width: 24px;
+    height: 24px;
+  }
+  .header-title .v3-brand-wordmark {
+    font-size: 12.5px;
+  }
+  .header-title .v3-brand-badge {
+    font-size: 9px;
+    padding: 1px 5px;
+  }
+  .v2-header .header-actions {
+    gap: 3px !important;
+    flex-shrink: 0;
+  }
+  .v2-header .header-actions .header-btn {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    padding: 0 !important;
+    margin-right: 0 !important;
+  }
+  .v3-btn-quick-new {
+    height: 32px;
+    min-height: 32px;
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .v2-header .backup-health-badge.status-green,
+  .v2-header .backup-health-badge.status-yellow,
+  .v2-header .backup-health-badge.status-red {
+    width: 30px !important;
+    height: 30px !important;
+    padding: 0 !important;
+  }
+  .v2-header .backup-health-badge.status-red .backup-health-label {
+    display: none !important;
+  }
+  .v2-header .backup-health-badge.status-green .backup-health-dot,
+  .v2-header .backup-health-badge.status-yellow .backup-health-dot,
+  .v2-header .backup-health-badge.status-red .backup-health-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    border: 1.5px solid var(--bg-card);
+  }
+  .v3-quick-new-menu {
+    right: -28px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. COCKPIT / INICIO V3 (2-COLUMN DESKTOP >= 1100PX, 1-COL MOBILE)
+   -------------------------------------------------------------------------- */
+.v2-hub-view {
+  max-width: 1160px !important;
+  padding: 18px 20px !important;
+}
+
+@media (max-width: 600px) {
+  .v2-hub-view {
+    padding: 12px 12px !important;
+  }
+}
+
+.v3-cockpit-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.v3-cockpit-primary,
+.v3-cockpit-radar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (min-width: 1100px) {
+  .v3-cockpit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 18px;
+    align-items: start;
+  }
+}
+
+/* Hero Card & King Metric */
+.v3-hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.v3-hero-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.v3-hero-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.v3-hero-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+.v3-king-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0 4px 0;
+}
+
+.v3-king-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.v3-king-amount,
+#dash-hucha-disponible.v3-king-amount {
+  font-size: clamp(30px, 4vw, 36px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.08 !important;
+}
+
+.v3-king-sub {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  line-height: 1.45;
+}
+
+.v3-accrual-gap-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.v3-accrual-gap-note[hidden] {
+  display: none !important;
+}
+
+/* Borderless Clean KPI Strip */
+.v3-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 640px) {
+  .v3-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+.v3-kpi-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-surface-subtle);
+  cursor: pointer;
+  min-width: 0;
+  transition: background-color 0.15s ease;
+}
+
+.v3-kpi-item:hover {
+  background: rgba(54, 122, 161, 0.08);
+}
+
+.v3-kpi-lbl {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v3-kpi-item .stat-val {
+  font-size: 16.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--text-main);
+}
+
+/* Hucha Fiscal Clean Sub-surfaces */
+body.v2-app-shell .hucha-fiscal-card {
+  background-image: none !important;
+  background-color: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  margin-top: 0 !important;
+}
+
+body.v2-app-shell .hucha-stat-box {
+  background: var(--bg-surface-subtle) !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 12px !important;
+  padding: 14px !important;
+  text-align: left !important;
+}
+
+/* Radar Operativo Panel & Calm Mode */
+#v3-radar-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#v3-radar-panel .ag-card,
+#v3-radar-panel .stat-card {
+  box-shadow: none !important;
+  border: 1px solid var(--border-subtle) !important;
+  background: var(--bg-surface-subtle) !important;
+  border-radius: 12px !important;
+  margin-top: 0 !important;
+}
+
+.v3-radar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.v3-radar-body {
+  flex: 1;
+  min-width: 0;
+}
+
+#dash-ap-widget.is-calm {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 10px 14px !important;
+  background: var(--success-bg) !important;
+  border-color: rgba(21, 128, 61, 0.2) !important;
+}
+
+#dash-ap-widget.is-calm #dash-ap-list {
+  display: none !important;
+}
+
+#dash-ap-widget.is-calm #dash-ap-count {
+  background: transparent !important;
+  color: var(--success) !important;
+  padding: 0 !important;
+}
+
+/* Collapsible Checklist Drawer */
+.v3-checklist-drawer {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: var(--v3-shadow-card);
+}
+
+.v3-checklist-drawer > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.v3-checklist-drawer > summary::-webkit-details-marker {
+  display: none;
+}
+
+.v3-checklist-drawer #dashboard-checklist-card {
+  border: none !important;
+  box-shadow: none !important;
+  padding: 12px 0 0 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. VENTAS, GASTOS & CRM — PULSE BARS (10PX) & GASTO MODAL SHEET
+   -------------------------------------------------------------------------- */
+.v3-pulse-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 0 2px 0;
+}
+
+.v3-pulse-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.v3-pulse-total {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.v3-pulse-track {
+  flex: 1 1 110px;
+  min-width: 72px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  display: flex;
+}
+
+.v3-pulse-seg {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+.v3-pulse-seg--paid    { background: var(--success); }
+.v3-pulse-seg--pending { background: var(--warning); }
+.v3-pulse-seg--overdue { background: var(--danger); }
+
+.v3-pulse-meta {
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.v3-pulse-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface-subtle);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Gasto Modal / Bottom-Sheet (z-index strictly below child modals & #view-lock) */
+#modal-gasto-editor.v3-sheet-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10002;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+#modal-gasto-editor.v3-sheet-modal.active {
+  display: flex;
+  opacity: 1;
+}
+
+#modal-gasto-editor .v3-sheet-dialog {
+  width: 100%;
+  max-width: 640px;
+  max-height: 90dvh;
+  background: var(--bg-card);
+  border-radius: 20px 20px 0 0;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--v3-shadow-popover);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+#modal-gasto-editor .v3-sheet-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px;
+}
+
+#modal-gasto-editor #gasto-form-card {
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+@media (min-width: 601px) {
+  #modal-gasto-editor.v3-sheet-modal {
+    align-items: center;
+    padding: 20px;
+  }
+  #modal-gasto-editor .v3-sheet-dialog {
+    border-radius: 16px;
+    max-height: 86dvh;
+  }
+}
+
+/* Critical z-index guard for #view-lock and child modals */
+#view-lock,
+#view-lock.active,
+#view-lock.v2-open {
+  z-index: 1000100 !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. AJUSTES (SINGLE UNDERLINE BAR), M303 HUMAN LABELS & INFO BUTTONS
+   -------------------------------------------------------------------------- */
+#view-hub-ajustes .config-tabs.v3-underline-tabs {
+  position: sticky;
+  top: 58px !important;
+  z-index: 75;
+  background: var(--bg-main) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 0 0 0 !important;
+  margin-bottom: 18px !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 4px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#view-hub-ajustes .config-tabs.v3-underline-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+#view-hub-ajustes .config-tabs.v3-underline-tabs .config-tab {
+  flex: 0 0 auto !important;
+  min-height: 44px;
+  padding: 8px 12px !important;
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 8px 8px 0 0 !important;
+  background: transparent !important;
+  color: var(--text-dim) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (min-width: 992px) {
+  #view-hub-ajustes .config-tabs.v3-underline-tabs {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    gap: 2px 4px !important;
+  }
+  #view-hub-ajustes .config-tabs.v3-underline-tabs .config-tab {
+    padding: 8px 9px !important;
+    font-size: 12.25px !important;
+    gap: 5px;
+  }
+}
+
+#view-hub-ajustes .config-tabs.v3-underline-tabs .config-tab.active {
+  color: var(--primary) !important;
+  border-bottom-color: var(--primary) !important;
+  background: rgba(54, 122, 161, 0.06) !important;
+  font-weight: 700 !important;
+}
+
+/* Subtle ⓘ Info Triggers (Accessible via tap on mobile, >= 44x44 hit target) */
+.help-trigger.v3-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  padding: 0;
+  margin-left: 6px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent !important;
+  color: var(--text-dim) !important;
+  opacity: 0.6;
+  cursor: pointer;
+  position: relative;
+  vertical-align: middle;
+  transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.help-trigger.v3-info-btn::after {
+  content: '';
+  position: absolute;
+  inset: -11px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.help-trigger.v3-info-btn:hover,
+.help-trigger.v3-info-btn:focus-visible {
+  opacity: 1;
+  color: var(--primary) !important;
+  background: rgba(54, 122, 161, 0.1) !important;
+  outline: none;
+}
+
+/* Expandable Legal Base Badges */
+.v3-legal-badge {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.v3-legal-badge > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-dim);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.v3-legal-badge > summary::-webkit-details-marker {
+  display: none;
+}
+
+.v3-legal-badge[open] > div {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-color);
+  line-height: 1.45;
+}
+
+/* Modelo 303 Human-First + Official Casilla Code */
+.v3-m303-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 2;
+  min-width: 0;
+}
+
+.v3-m303-human {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.v3-m303-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.2;
+}
+
+/* --------------------------------------------------------------------------
+   8. PRIVACY MODE COVERAGE (INCLUDING KING METRIC & TOTALS)
+   -------------------------------------------------------------------------- */
+body.privacy-mode .stat-val,
+body.privacy-mode .ag-val-hero,
+body.privacy-mode .ag-val-main,
+body.privacy-mode .ag-val-sub,
+body.privacy-mode .v3-king-amount,
+body.privacy-mode #dash-hucha-disponible,
+body.privacy-mode #dash-tax-total,
+body.privacy-mode #dash-hucha-message,
+body.privacy-mode #gastos-hemiciclo-total,
+body.privacy-mode #gastos-list-total,
+body.privacy-mode #agenda-caja-comprometida,
+body.privacy-mode #v3-ventas-pulse-total,
+body.privacy-mode #v3-gastos-pulse-total,
+body.privacy-mode #v3-crm-pulse-total,
+body.privacy-mode #ventas-hemiciclo-total,
+body.privacy-mode #crm-hemiciclo-total {
+  filter: blur(7px) !important;
+  opacity: 0.55 !important;
+  user-select: none !important;
+  pointer-events: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. MOBILE HARDENING (375x812 ZERO OVERFLOW)
+   -------------------------------------------------------------------------- */
+@media (max-width: 480px) {
+  #tax-pane-m303 .v3-m303-row {
+    flex-wrap: wrap;
+  }
+  .v3-pulse-bar {
+    gap: 8px;
+  }
+  .v3-pulse-meta {
+    white-space: normal;
+  }
+}

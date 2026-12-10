@@ -1,0 +1,66 @@
+{
+  "id": "/index.html",
+  "name": "AUTOGEST · Gestión Inteligente",
+  "short_name": "AUTOGEST",
+  "description": "Herramienta local-first de facturación, presupuestos, CRM y control de gastos para autónomos y micropymes.",
+  "start_url": "index.html",
+  "scope": "./",
+  "lang": "es",
+  "dir": "ltr",
+  "display": "standalone",
+  "display_override": ["standalone", "window-controls-overlay", "browser"],
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "AUTOGEST LOGO.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "AUTOGEST LOGO.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "AUTOGEST LOGO.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "AUTOGEST LOGO.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nueva Factura",
+      "short_name": "Factura",
+      "description": "Emitir una nueva factura de venta",
+      "url": "index.html#facturas",
+      "icons": [{ "src": "AUTOGEST LOGO.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Nuevo Presupuesto",
+      "short_name": "Presupuesto",
+      "description": "Crear presupuesto para un cliente",
+      "url": "index.html#presupuestos",
+      "icons": [{ "src": "AUTOGEST LOGO.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "CRM Clientes",
+      "short_name": "CRM",
+      "description": "Consultar cartera de clientes y obras",
+      "url": "index.html#crm",
+      "icons": [{ "src": "AUTOGEST LOGO.png", "sizes": "192x192" }]
+    }
+  ]
+}
