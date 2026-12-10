@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const AdmZip = require('adm-zip');
 const { minify } = require('terser');
 const { execSync } = require('child_process');
@@ -95,9 +96,11 @@ async function run() {
         }
 
         console.log(`📄 Creando manifiesto update.json...`);
+        const zipSha256 = crypto.createHash('sha256').update(fs.readFileSync(zipPath)).digest('hex');
         const updateManifest = {
             version: packageJson.version,
             url: `https://autogest-v3.netlify.app/${ZIP_NAME}`,
+            sha256: zipSha256,
             apkUrl: `https://autogest-v3.netlify.app/AUTOGEST.apk`
         };
         fs.writeFileSync(path.join(BUILD_DIR, JSON_NAME), JSON.stringify(updateManifest, null, 2));

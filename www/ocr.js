@@ -605,7 +605,11 @@ async function processOCR(inputSource) {
       }
     }
 
-    // 2. FALLBACK ROBUSTO A MOTOR OCR LOCAL TESSERACT.JS
+    // 2. FALLBACK ROBUSTO A MOTOR OCR LOCAL TESSERACT.JS (CARGA BAJO DEMANDA ZERO-EGRESS)
+    if (typeof Tesseract === 'undefined') {
+      if (loaderText) loaderText.textContent = 'Cargando motor OCR (Tesseract)...';
+      await ensureTesseractLoaded();
+    }
     if (typeof Tesseract === 'undefined') {
       throw new Error('La librería Tesseract no ha podido cargarse. Comprueba tu conexión a Internet.');
     }
@@ -660,6 +664,57 @@ async function processOCR(inputSource) {
   }
 }
 
+// Carga bajo demanda de Tesseract.js (Zero-Egress en arranque, con verificación SRI)
+const TESSERACT_CDN_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+const TESSERACT_CDN_INTEGRITY = 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';
+let _tesseractLoadPromise = null;
+
+function ensureTesseractLoaded(timeoutMs = 15000) {
+  if (typeof Tesseract !== 'undefined') {
+    return Promise.resolve(true);
+  }
+  if (_tesseractLoadPromise) {
+    return _tesseractLoadPromise;
+  }
+  if (typeof document === 'undefined') {
+    return Promise.resolve(false);
+  }
+  _tesseractLoadPromise = new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timerId);
+      if (!ok) _tesseractLoadPromise = null;
+      resolve(ok);
+    };
+    const timerId = setTimeout(() => finish(typeof Tesseract !== 'undefined'), timeoutMs);
+
+    const existing = document.getElementById('autogest-tesseract-script');
+    if (existing) {
+      if (typeof Tesseract !== 'undefined') return finish(true);
+      existing.addEventListener('load', () => finish(typeof Tesseract !== 'undefined'), { once: true });
+      existing.addEventListener('error', () => finish(false), { once: true });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.id = 'autogest-tesseract-script';
+    script.src = TESSERACT_CDN_URL;
+    script.integrity = TESSERACT_CDN_INTEGRITY;
+    script.crossOrigin = 'anonymous';
+    script.async = true;
+    script.onload = () => finish(typeof Tesseract !== 'undefined');
+    script.onerror = () => {
+      try { script.remove(); } catch (e) {}
+      finish(false);
+    };
+    document.head.appendChild(script);
+  });
+  return _tesseractLoadPromise;
+}
+
+window.ensureTesseractLoaded = ensureTesseractLoaded;
 window.processOCR = processOCR;
 window.parseTicketText = parseTicketText;
 window.preprocessOCRImage = preprocessOCRImage;

@@ -1,0 +1,58 @@
+name: Build Electron App
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: false
+      CSC_FOR_PULL_REQUEST: false
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      with:
+        node-version: '22'
+
+    - name: Install dependencies
+      run: npm install
+
+    - name: Install Playwright Chromium
+      run: npx playwright install chromium
+
+    - name: Run QA Compliance & Unit Test Suite
+      run: npm run test:compliance && npm run test:unit
+
+    - name: Build Electron App
+      run: npm run dist -- --publish never
+
+    - name: Upload Windows to GitHub Release
+      if: runner.os == 'Windows'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        gh release create "latest-build" dist/*.exe -t "Última Versión" -n "Descarga los instaladores aquí" || gh release upload "latest-build" dist/*.exe --clobber
+
+    - name: Upload macOS to GitHub Release
+      if: runner.os == 'macOS'
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        gh release create "latest-build" dist/*.dmg -t "Última Versión" -n "Descarga los instaladores aquí" || gh release upload "latest-build" dist/*.dmg --clobber

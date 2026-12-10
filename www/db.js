@@ -2474,7 +2474,9 @@ async function restoreBackupSnapshot(snapshotId) {
       
       let content = snap.dataStr;
       if (content && !content.trim().startsWith('{')) {
-        const pin = prompt('Esta copia de seguridad automática está encriptada. Introduce el PIN para desencriptarla:');
+        const pin = typeof agPrompt === 'function'
+          ? await agPrompt('Esta copia de seguridad automática está encriptada. Introduce el PIN para desencriptarla:', '', { title: 'PIN de copia de seguridad', inputType: 'password' })
+          : prompt('Esta copia de seguridad automática está encriptada. Introduce el PIN para desencriptarla:');
         if(!pin) return;
         try {
           content = await decryptData(content.trim(), pin);

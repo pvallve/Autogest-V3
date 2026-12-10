@@ -103,7 +103,7 @@ function runComplianceChecks() {
     passed = false;
   }
 
-  // 5. Verificación de codificación sin BOM UTF-8 en HTMLs principales de AUTOGEST V2
+  // 5. Verificación de codificación sin BOM UTF-8 en HTMLs principales
   for (const htmlBomCheck of ['index.html', 'v2.html']) {
     const hp = path.join(WWW_DIR, htmlBomCheck);
     if (fs.existsSync(hp)) {
@@ -113,6 +113,54 @@ function runComplianceChecks() {
         passed = false;
       }
     }
+  }
+
+  // 6. Privacy & Zero-Egress Boot Guard (RGPD / LG München I / LSSI-CE)
+  const LANDING_DIR = path.join(ROOT_DIR, 'landing');
+  const zeroEgressFiles = [
+    { label: 'www/index.html', filePath: path.join(WWW_DIR, 'index.html'), checkNoExternalScripts: true, checkAgeClause: true },
+    { label: 'www/v2.html', filePath: path.join(WWW_DIR, 'v2.html'), checkNoExternalScripts: true, checkAgeClause: true },
+    { label: 'www/styles.css', filePath: path.join(WWW_DIR, 'styles.css'), checkNoExternalScripts: false, checkAgeClause: false },
+    { label: 'www/privacidad.html', filePath: path.join(WWW_DIR, 'privacidad.html'), checkNoExternalScripts: true, checkAgeClause: true },
+    { label: 'www/tests.html', filePath: path.join(WWW_DIR, 'tests.html'), checkNoExternalScripts: true, checkAgeClause: false },
+    { label: 'landing/index.html', filePath: path.join(LANDING_DIR, 'index.html'), checkNoExternalScripts: true, checkAgeClause: false },
+    { label: 'landing/styles.css', filePath: path.join(LANDING_DIR, 'styles.css'), checkNoExternalScripts: false, checkAgeClause: false },
+    { label: 'landing/privacidad.html', filePath: path.join(LANDING_DIR, 'privacidad.html'), checkNoExternalScripts: true, checkAgeClause: true }
+  ];
+
+  const forbiddenPrivacyPatterns = [
+    { name: 'Google Fonts remoto', regex: /fonts\.googleapis\.com|fonts\.gstatic\.com/i },
+    { name: 'Tracker / Session Replay prohibido', regex: /hotjar\.com|clarity\.ms|posthog\.com|mixpanel\.com|googletagmanager\.com|google-analytics\.com|fullstory\.com|logrocket\.com/i }
+  ];
+
+  for (const target of zeroEgressFiles) {
+    if (!fs.existsSync(target.filePath)) continue;
+    const raw = fs.readFileSync(target.filePath, 'utf8');
+    for (const rule of forbiddenPrivacyPatterns) {
+      if (rule.regex.test(raw)) {
+        errors.push(`[Zero-Egress Guard] ${target.label} contiene ${rule.name}`);
+        passed = false;
+      }
+    }
+    if (target.checkNoExternalScripts) {
+      const extScripts = raw.match(/<script\b[^>]*\bsrc=["']https?:\/\/[^"']+["'][^>]*>/gi) || [];
+      if (extScripts.length > 0) {
+        errors.push(`[Zero-Egress Guard] ${target.label} carga scripts externos al arrancar: ${extScripts.join(' | ')}`);
+        passed = false;
+      }
+    }
+    if (target.checkAgeClause && !/mayores de 18 años/i.test(raw)) {
+      errors.push(`[Compliance +18] ${target.label} carece de la cláusula de edad mínima (mayores de 18 años)`);
+      passed = false;
+    }
+  }
+
+  const localJszipPath = path.join(WWW_DIR, 'jszip.min.js');
+  if (!fs.existsSync(localJszipPath)) {
+    errors.push('[Zero-Egress Guard] Falta la librería local www/jszip.min.js');
+    passed = false;
+  } else {
+    console.log('✅ [Zero-Egress Guard] Cero Google Fonts, cero trackers, cero scripts externos al arrancar y JSZip local verificados.');
   }
 
   if (!passed) {

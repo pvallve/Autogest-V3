@@ -2787,6 +2787,45 @@ function getGastoRawCostForIrpf(g, prof) {
  * seguro médico (500€) y atenciones (1%), deduciendo con exactitud en Casilla [06]
  * los pagos fraccionados previos del mismo año.
  */
+/**
+ * Calcula el tope anual deducible del seguro de enfermedad (Art. 30.2.5ª.a LIRPF):
+ * 500 € por persona (titular, cónyuge e hijos < 25 años convivientes) o 1.500 € por cada miembro con discapacidad >= 33%.
+ */
+function calculateHealthInsuranceCap(prof, selYear) {
+  const p = prof || {};
+  const fam = p.familia || {};
+  const refYear = parseInt(selYear, 10) || new Date().getFullYear();
+
+  const discTitular = (fam.discapacidadContribuyente !== undefined && fam.discapacidadContribuyente !== null)
+    ? parseInt(fam.discapacidadContribuyente, 10)
+    : (p.discapacidad ? 33 : 0);
+  let topeSalud = (discTitular >= 33 || p.discapacidad) ? 1500 : 500;
+  let beneficiariesCount = 1;
+
+  if (fam.estadoCivil === 'casado') {
+    const discConyuge = (fam.discapacidadConyuge !== undefined && fam.discapacidadConyuge !== null)
+      ? parseInt(fam.discapacidadConyuge, 10)
+      : (fam.conyugeDiscapacidad ? 33 : 0);
+    topeSalud += (discConyuge >= 33) ? 1500 : 500;
+    beneficiariesCount += 1;
+  }
+
+  if (Array.isArray(fam.hijos)) {
+    fam.hijos.forEach(h => {
+      if (!h) return;
+      const anyoNac = parseInt(h.anyoNacimiento, 10);
+      const childAge = !isNaN(anyoNac) ? (refYear - anyoNac) : 0;
+      const hasDisc = (h.discapacidad === true || Number(h.discapacidad) >= 33);
+      if (hasDisc || (childAge >= 0 && childAge < 25)) {
+        topeSalud += hasDisc ? 1500 : 500;
+        beneficiariesCount += 1;
+      }
+    });
+  }
+
+  return { topeSalud, beneficiariesCount };
+}
+
 function calculateModelo130QuarterData(allDocs, allGastos, prof, selYear, targetQuarter) {
   const DAYS_PER_YEAR = 365;
   const quarterEndDates = {
@@ -2849,13 +2888,18 @@ function calculateModelo130QuarterData(allDocs, allGastos, prof, selYear, target
       const rawCostForIrpf = getGastoRawCostForIrpf(g, prof);
       let effectiveBase = rawCostForIrpf * multiplierIRPF;
 
-      // Phase 2: Dietas legal limits
+      // Phase 2: Dietas legal limits (Art. 30.2.5ª.b LIRPF: pago electrónico obligatorio)
       if (g.categoria === 'dietas') {
-        const maxDomestic = g.dietaPernocta ? 53.34 : 26.67;
-        const maxForeign = g.dietaPernocta ? 91.35 : 48.08;
-        const limit = g.dietaExtranjero ? maxForeign : maxDomestic;
-        if (effectiveBase > limit) {
-          effectiveBase = limit;
+        const pago = String(g.metodoPago || '').toLowerCase();
+        if (pago === 'efectivo' || pago === 'metalico' || pago === 'cash') {
+          effectiveBase = 0;
+        } else {
+          const maxDomestic = g.dietaPernocta ? 53.34 : 26.67;
+          const maxForeign = g.dietaPernocta ? 91.35 : 48.08;
+          const limit = g.dietaExtranjero ? maxForeign : maxDomestic;
+          if (effectiveBase > limit) {
+            effectiveBase = limit;
+          }
         }
       }
 
@@ -2952,10 +2996,11 @@ function calculateModelo130QuarterData(allDocs, allGastos, prof, selYear, target
       }
     });
 
-    // Tope seguro salud anual
+    // Tope seguro salud anual familiar (Art. 30.2.5ª.a LIRPF: 500 €/persona o 1.500 € con discapacidad)
     let healthCapApplied = false;
     let deductibleSalud = accSaludBase;
-    const topeSalud = prof.discapacidad ? 1500 : 500;
+    const healthCapInfo = calculateHealthInsuranceCap(prof, selYear);
+    const topeSalud = healthCapInfo.topeSalud;
     if (accSaludBase > topeSalud) {
       deductibleSalud = topeSalud;
       healthCapApplied = true;
@@ -2977,25 +3022,31 @@ function calculateModelo130QuarterData(allDocs, allGastos, prof, selYear, target
     accRetenciones = Math.round((accRetenciones + Number.EPSILON) * 100) / 100;
 
     const c01 = accRevenuesBase;
-    const c02 = accExpensesBase;
+    const gastosDeduciblesSinEds = accExpensesBase;
 
-    // Reducción del 5% por gastos de difícil justificación (Art. 30.2.4ª RIRPF - Estimación Directa Simplificada, máx 2.000€/año)
-    const rendimientoPrevio = Math.round((c01 - c02 + Number.EPSILON) * 100) / 100;
+    // Reducción del 5% por gastos de difícil justificación (Art. 30.2ª RIRPF - Estimación Directa Simplificada, máx 2.000 €/año = 500 €/trim.)
+    // Conforme instrucciones AEAT Modelo 130, se integra directamente en Casilla [02] (excepto Directa Normal o facturación > 600.000 €).
+    const rendimientoPrevio = Math.round((c01 - gastosDeduciblesSinEds + Number.EPSILON) * 100) / 100;
+    const isDirectaNormal = Boolean(prof && (prof.irpfRegime === 'directa_normal' || prof.applyGastosDificil === false)) || c01 > 600000;
     let gastosDificilJustificacion = 0;
-    if (rendimientoPrevio > 0) {
+    if (!isDirectaNormal && rendimientoPrevio > 0) {
       const topeTrimestral = Math.min(2000, 500 * q);
       gastosDificilJustificacion = Math.min(topeTrimestral, Math.round((rendimientoPrevio * 0.05 + Number.EPSILON) * 100) / 100);
     }
 
-    const c03 = Math.max(0, Math.round((rendimientoPrevio - gastosDificilJustificacion + Number.EPSILON) * 100) / 100);
+    const c02 = Math.round((gastosDeduciblesSinEds + gastosDificilJustificacion + Number.EPSILON) * 100) / 100;
+    const c03 = Math.max(0, Math.round((c01 - c02 + Number.EPSILON) * 100) / 100);
     const c04 = c03 > 0 ? Math.round((c03 * IRPF_FRACCION_RATE + Number.EPSILON) * 100) / 100 : 0;
     const c05 = accRetenciones;
 
     return {
       q,
       c01, c02, c03, c04, c05,
+      gastosDeduciblesSinEds,
       gastosDificilJustificacion,
       healthCapApplied,
+      healthCapLimit: topeSalud,
+      healthBeneficiaries: healthCapInfo.beneficiariesCount,
       atencionesCapApplied
     };
   }
@@ -3053,8 +3104,12 @@ function calculateModelo130QuarterData(allDocs, allGastos, prof, selYear, target
     year: selYear,
     quarter: targetQuarter,
     c01, c02, c03, c04, c05, c06, c13, c07,
+    gastosDeduciblesSinEds: currentData.gastosDeduciblesSinEds,
+    gastosDificilJustificacion: currentData.gastosDificilJustificacion,
     appliesM130,
     healthCapApplied: currentData.healthCapApplied,
+    healthCapLimit: currentData.healthCapLimit,
+    healthBeneficiaries: currentData.healthBeneficiaries,
     atencionesCapApplied: currentData.atencionesCapApplied,
     maxMinoracionArt110,
     rendimientoNetoAnioAnterior: rendimientoAnterior
@@ -3476,7 +3531,7 @@ async function calculateEstimatedRetaProjection(customRetaTipo, targetYear, targ
     }
   });
 
-  const maxSaludTrimestral = (prof && prof.discapacidad) ? 375 : 125;
+  const maxSaludTrimestral = calculateHealthInsuranceCap(prof, targetYear).topeSalud / 4;
   let qDeductibleSalud = qSaludBase;
   if (qSaludBase > maxSaludTrimestral) {
     qDeductibleSalud = maxSaludTrimestral;
@@ -3839,6 +3894,7 @@ if (typeof window !== 'undefined') {
   window.calcularTramoRETA = calcularTramoRETA;
   window.calculateEstimatedRetaProjection = calculateEstimatedRetaProjection;
   window.calculateModelo303QuarterData = calculateModelo303QuarterData;
+  window.calculateHealthInsuranceCap = calculateHealthInsuranceCap;
   window.calculateModelo130QuarterData = calculateModelo130QuarterData;
   window.calculateModelo115QuarterData = calculateModelo115QuarterData;
   window.calculateModelo180AnnualData = calculateModelo180AnnualData;

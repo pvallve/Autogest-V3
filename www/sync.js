@@ -879,7 +879,9 @@ function importBackup(input) {
       }
 
       if (!isDecrypted) {
-        const pin = prompt('El archivo de copia de seguridad está encriptado. Introduce el PIN del backup para desencriptarlo:');
+        const pin = typeof agPrompt === 'function'
+          ? await agPrompt('El archivo de copia de seguridad está encriptado. Introduce el PIN del backup para desencriptarlo:', '', { title: 'PIN del backup', inputType: 'password' })
+          : prompt('El archivo de copia de seguridad está encriptado. Introduce el PIN del backup para desencriptarlo:');
         if(!pin) {
           input.value = '';
           return;
@@ -944,6 +946,10 @@ function importBackup(input) {
 }
 
 async function importBackupData(data) {
+  if (data && data.bundleVersion === '3.0-migration' && Array.isArray(data.profilesData)) {
+    await applyFullMigrationBundle(data);
+    return true;
+  }
   try {
     window.isImportingBackupData = true;
     await initDB();
@@ -1102,9 +1108,62 @@ function toggleSyncProviderUI() {
   if (commonEl) commonEl.style.display = (provider !== 'none') ? 'flex' : 'none';
   
   if (provider === 'gdrive' && !window.gdriveInitialized) {
-    initGoogleDrive();
+    ensureGoogleIdentityLoaded().then((ok) => {
+      if (ok && !window.gdriveInitialized) {
+        initGoogleDrive();
+      }
+    }).catch(() => {});
   }
   updateGoogleDriveFolderUI();
+}
+
+// Carga bajo demanda de Google Identity Services (Zero-Egress en arranque)
+const GDRIVE_GSI_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
+let _gdriveGsiLoadPromise = null;
+
+function ensureGoogleIdentityLoaded(timeoutMs = 8000) {
+  const isReady = () => (typeof google !== 'undefined' && google.accounts && google.accounts.oauth2);
+  if (isReady()) {
+    return Promise.resolve(true);
+  }
+  if (_gdriveGsiLoadPromise) {
+    return _gdriveGsiLoadPromise;
+  }
+  if (typeof document === 'undefined' || isCapacitorNativeRuntime()) {
+    return Promise.resolve(false);
+  }
+  _gdriveGsiLoadPromise = new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timerId);
+      if (!ok) _gdriveGsiLoadPromise = null;
+      resolve(ok);
+    };
+    const timerId = setTimeout(() => finish(isReady()), timeoutMs);
+
+    const existing = document.getElementById('autogest-gsi-script');
+    if (existing) {
+      if (isReady()) return finish(true);
+      existing.addEventListener('load', () => finish(isReady()), { once: true });
+      existing.addEventListener('error', () => finish(false), { once: true });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.id = 'autogest-gsi-script';
+    script.src = GDRIVE_GSI_SCRIPT_URL;
+    script.async = true;
+    script.defer = true;
+    script.onload = () => finish(isReady());
+    script.onerror = () => {
+      try { script.remove(); } catch (e) {}
+      finish(false);
+    };
+    document.head.appendChild(script);
+  });
+  return _gdriveGsiLoadPromise;
 }
 
 // Google Drive Logic (Always-Visible Folder Architecture)
@@ -2331,7 +2390,6 @@ function initGoogleDrive(onSuccess) {
     }
 
     if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
-      console.warn('Google Identity Services script not yet loaded.');
       return;
     }
 
@@ -2421,8 +2479,13 @@ async function ensureValidGoogleDriveToken(options = {}) {
       return null;
     }
 
-    if ((!gdriveClient || typeof gdriveClient.requestAccessToken !== 'function') && typeof google !== 'undefined' && google.accounts && google.accounts.oauth2) {
-      initGoogleDrive();
+    if (!runtime.isElectron && (!gdriveClient || typeof gdriveClient.requestAccessToken !== 'function')) {
+      if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
+        await ensureGoogleIdentityLoaded();
+      }
+      if (typeof google !== 'undefined' && google.accounts && google.accounts.oauth2) {
+        initGoogleDrive();
+      }
     }
 
     if (runtime.isElectron || !gdriveClient || typeof gdriveClient.requestAccessToken !== 'function') {
@@ -2513,8 +2576,10 @@ function loginGoogleDrive(callback) {
     return;
   }
 
-  setTimeout(() => {
-    initGoogleDrive(callback);
+  ensureGoogleIdentityLoaded().then((loaded) => {
+    if (loaded) {
+      initGoogleDrive(callback);
+    }
     if (gdriveClient && typeof gdriveClient.requestAccessToken === 'function') {
       gdriveClient.requestAccessToken();
     } else if (runtime.isTauri) {
@@ -2528,7 +2593,10 @@ function loginGoogleDrive(callback) {
       hideGoogleDriveProgressModal();
       alert('No se ha podido inicializar la conexión con Google. Asegúrate de tener conexión a Internet.');
     }
-  }, 500);
+  }).catch(() => {
+    hideGoogleDriveProgressModal();
+    alert('No se ha podido inicializar la conexión con Google. Asegúrate de tener conexión a Internet.');
+  });
 }
 
 /**
@@ -2670,6 +2738,19 @@ function getCloudEncryptionKey(interactive = false) {
   }
   console.warn('[AUTOGEST Security] Cifrado cloud omitido: no hay PIN activo para derivar una clave segura.');
   return null;
+}
+
+async function resolveInteractiveCloudEncryptionKey() {
+  const existing = getCloudEncryptionKey(false);
+  if (existing) return existing;
+  const userPin = typeof agPrompt === 'function'
+    ? await agPrompt('🔒 Seguridad RGPD / Cifrado en la Nube:\n\nIntroduce un PIN o contraseña robusta para cifrar tus datos antes de sincronizarlos en la nube (necesitarás esta misma clave para restaurarlos en otro dispositivo):', '', { title: 'Cifrado en la Nube', inputType: 'password' })
+    : prompt('🔒 Seguridad RGPD / Cifrado en la Nube:\n\nIntroduce un PIN o contraseña robusta para cifrar tus datos antes de sincronizarlos en la nube (necesitarás esta misma clave para restaurarlos en otro dispositivo):');
+  if (userPin && userPin.trim() !== '') {
+    sessionStorage.setItem('autogest_session_pin', userPin.trim());
+    return userPin.trim();
+  }
+  throw new Error('Sincronización cancelada: configura un PIN o contraseña para cifrar los backups en la nube.');
 }
 
 async function prepareBackupData() {
@@ -3019,7 +3100,7 @@ async function manualCloudSync() {
   btn.innerText = '⏳ Sincronizando...';
   
   try {
-    const pin = getCloudEncryptionKey(true);
+    const pin = await resolveInteractiveCloudEncryptionKey();
     const cloudFile = await downloadFromCloud();
     const localData = await prepareBackupData();
     const localLastModified = localData.timestamp || Date.now();
@@ -3041,7 +3122,9 @@ async function manualCloudSync() {
         } catch(err) {}
       }
       if (!decryptedStr) {
-        const manualPin = prompt('🔒 Introduce el PIN o contraseña con el que se cifró la copia en la nube:');
+        const manualPin = typeof agPrompt === 'function'
+          ? await agPrompt('🔒 Introduce el PIN o contraseña con el que se cifró la copia en la nube:', '', { title: 'Descifrar copia en la nube', inputType: 'password' })
+          : prompt('🔒 Introduce el PIN o contraseña con el que se cifró la copia en la nube:');
         if (!manualPin) throw new Error('Se requiere el PIN para descifrar la copia en la nube.');
         decryptedStr = await decryptData(cloudFile.data, manualPin.trim());
       }
@@ -3951,7 +4034,9 @@ async function executeRestoreFromGoogleDrive(token) {
 
     if (!isDecrypted) {
       hideGoogleDriveProgressModal();
-      const pin = prompt('🔒 Tu copia de seguridad en Google Drive está protegida con PIN.\n\nIntroduce el PIN de seguridad de tu cuenta de AUTOGEST para desencriptarla:');
+      const pin = typeof agPrompt === 'function'
+        ? await agPrompt('🔒 Tu copia de seguridad en Google Drive está protegida con PIN.\n\nIntroduce el PIN de seguridad de tu cuenta de AUTOGEST para desencriptarla:', '', { title: 'PIN de seguridad Google Drive', inputType: 'password' })
+        : prompt('🔒 Tu copia de seguridad en Google Drive está protegida con PIN.\n\nIntroduce el PIN de seguridad de tu cuenta de AUTOGEST para desencriptarla:');
       if (!pin) {
         return;
       }
@@ -4376,6 +4461,7 @@ window.mergeSnapshots = mergeSnapshots;
 window.resolveSyncConflict = resolveSyncConflict;
 window.exportBackup = exportBackup;
 window.importBackup = importBackup;
+window.ensureGoogleIdentityLoaded = ensureGoogleIdentityLoaded;
 window.initGoogleDrive = initGoogleDrive;
 window.loginGoogleDrive = loginGoogleDrive;
 window.logoutGoogleDrive = logoutGoogleDrive;
@@ -4393,8 +4479,362 @@ window.openAiByokFromNudge = openAiByokFromNudge;
 window.showPostManualBackupNudge = showPostManualBackupNudge;
 window.dismissPostManualBackupNudge = dismissPostManualBackupNudge;
 
+// =============================================================================
+// MIGRACIÓN BIDIRECCIONAL MULTI-PERFIL V2 <-> V3 Y ESCUDO PRE-SALTO VERIFACTU
+// =============================================================================
+const MIGRATION_GLOBAL_KEYS = [
+  'autogest_active_profile_id',
+  'autogest_profiles',
+  'autogest_lang',
+  'autogest_theme',
+  'autogest_dark_mode',
+  'autogest_auto_backup_enabled',
+  'autogest_pin',
+  'autogest_security_q',
+  'autogest_security_a_hash',
+  'autogest_ai_provider',
+  'autogest_ai_model',
+  'autogest_ai_key_enc',
+  'autogest_ota_enabled'
+];
+
+function isAllowedOriginForMigration(origin) {
+  if (!origin || typeof origin !== 'string') return false;
+  const trimmed = origin.trim();
+  if (trimmed === 'https://autogest-v2.netlify.app' || trimmed === 'https://autogest-v3.netlify.app') {
+    return true;
+  }
+  return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(trimmed);
+}
+
+async function collectFullMigrationBundle() {
+  const originalActiveId = (typeof getActiveProfileId === 'function')
+    ? getActiveProfileId()
+    : ((typeof localStorage !== 'undefined' && localStorage.getItem('autogest_active_profile_id')) || 'legacy');
+
+  const profilesMeta = (typeof getProfilesList === 'function') ? (getProfilesList() || []) : [];
+  const profileIdsSet = new Set([originalActiveId]);
+  profilesMeta.forEach((p) => {
+    if (p && p.id) profileIdsSet.add(p.id);
+  });
+
+  const globalStorage = {};
+  if (typeof localStorage !== 'undefined') {
+    MIGRATION_GLOBAL_KEYS.forEach((k) => {
+      const val = localStorage.getItem(k);
+      if (val !== null) globalStorage[k] = val;
+    });
+  }
+
+  const profilesData = [];
+  try {
+    for (const pid of profileIdsSet) {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('autogest_active_profile_id', pid);
+      }
+      if (typeof initDB === 'function') await initDB();
+
+      const docs = typeof getAllFromDB === 'function' ? await getAllFromDB() : [];
+      const gastos = typeof getAllGastosFromDB === 'function' ? await getAllGastosFromDB() : [];
+      const recurrentes = typeof getAllRecurrentesFromDB === 'function' ? await getAllRecurrentesFromDB() : [];
+      let productos = [];
+      try { if (typeof getAllProductosFromDB === 'function') productos = await getAllProductosFromDB(); } catch (e) {}
+      let activos = [];
+      try { if (typeof getAllActivosFromDB === 'function') activos = await getAllActivosFromDB(); } catch (e) {}
+      let clientes = [];
+      try { if (typeof getAllClientesFromDB === 'function') clientes = await getAllClientesFromDB(); } catch (e) {}
+      let proveedores = [];
+      try { if (typeof getAllProveedoresFromDB === 'function') proveedores = await getAllProveedoresFromDB(); } catch (e) {}
+      let contratos = [];
+      try { if (typeof getAllContratosFromDB === 'function') contratos = await getAllContratosFromDB(); } catch (e) {}
+
+      let profObj = {};
+      if (typeof localStorage !== 'undefined') {
+        try {
+          const rawProf = localStorage.getItem('autogest_profile_' + pid);
+          if (rawProf) profObj = JSON.parse(rawProf);
+        } catch (e) {}
+      }
+      if ((!profObj || Object.keys(profObj).length === 0) && pid === originalActiveId && typeof getProfile === 'function') {
+        profObj = getProfile() || {};
+      }
+
+      const fiscalState = typeof collectProfileFiscalStorage === 'function' ? collectProfileFiscalStorage(pid) : null;
+      const deletedTombstones = typeof getDeletedTombstones === 'function' ? getDeletedTombstones(pid) : [];
+
+      profilesData.push({
+        profileId: pid,
+        profile: profObj,
+        fiscalState,
+        deletedTombstones,
+        docs,
+        gastos,
+        recurrentes,
+        productos,
+        activos,
+        clientes,
+        proveedores,
+        contratos
+      });
+    }
+  } finally {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('autogest_active_profile_id', originalActiveId);
+    }
+    if (typeof initDB === 'function') {
+      try { await initDB(); } catch (e) {}
+    }
+  }
+
+  return {
+    bundleVersion: '3.0-migration',
+    exportedAt: new Date().toISOString(),
+    sourceOrigin: (typeof window !== 'undefined' && window.location) ? window.location.origin : '',
+    activeProfileId: originalActiveId,
+    globalStorage,
+    profilesData
+  };
+}
+
+async function applyFullMigrationBundle(bundle) {
+  if (!bundle || bundle.bundleVersion !== '3.0-migration' || !Array.isArray(bundle.profilesData)) {
+    throw new Error('Paquete de migración V2↔V3 inválido.');
+  }
+
+  window.isImportingBackupData = true;
+  try {
+    if (typeof localStorage !== 'undefined' && bundle.globalStorage && typeof bundle.globalStorage === 'object') {
+      MIGRATION_GLOBAL_KEYS.forEach((k) => {
+        if (Object.prototype.hasOwnProperty.call(bundle.globalStorage, k) && bundle.globalStorage[k] !== null && bundle.globalStorage[k] !== undefined) {
+          localStorage.setItem(k, String(bundle.globalStorage[k]));
+        }
+      });
+    }
+
+    for (const entry of bundle.profilesData) {
+      if (!entry || !entry.profileId) continue;
+      const pid = String(entry.profileId);
+
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('autogest_active_profile_id', pid);
+      }
+      if (typeof initDB === 'function') await initDB();
+      if (typeof clearAllStores === 'function') await clearAllStores();
+
+      const docsList = Array.isArray(entry.docs) ? entry.docs : [];
+      for (const d of docsList) {
+        if (typeof saveToDB === 'function') await saveToDB(Object.assign({}, d));
+      }
+      const gastosList = Array.isArray(entry.gastos) ? entry.gastos : [];
+      for (const g of gastosList) {
+        if (typeof saveGastoToDB === 'function') await saveGastoToDB(Object.assign({}, g));
+      }
+      const recList = Array.isArray(entry.recurrentes) ? entry.recurrentes : [];
+      for (const r of recList) {
+        if (typeof saveRecurrenteToDB === 'function') await saveRecurrenteToDB(Object.assign({}, r));
+      }
+      const prodList = Array.isArray(entry.productos) ? entry.productos : [];
+      for (const p of prodList) {
+        if (typeof saveProductoToDB === 'function') await saveProductoToDB(Object.assign({}, p));
+      }
+      const cliList = Array.isArray(entry.clientes) ? entry.clientes : [];
+      for (const c of cliList) {
+        if (typeof saveClienteToDB === 'function') await saveClienteToDB(Object.assign({}, c));
+      }
+      const provList = Array.isArray(entry.proveedores) ? entry.proveedores : [];
+      for (const pr of provList) {
+        if (typeof saveProveedorToDB === 'function') await saveProveedorToDB(Object.assign({}, pr));
+      }
+      const actList = Array.isArray(entry.activos) ? entry.activos : [];
+      for (const a of actList) {
+        if (typeof saveActivoToDB === 'function') await saveActivoToDB(Object.assign({}, a));
+      }
+      const ctList = Array.isArray(entry.contratos) ? entry.contratos : [];
+      for (const ct of ctList) {
+        if (typeof saveContratoToDB === 'function') await saveContratoToDB(Object.assign({}, ct));
+      }
+
+      if (typeof purgeProfileFiscalStorage === 'function') {
+        if (entry.fiscalState && typeof restoreProfileFiscalStorage === 'function') {
+          restoreProfileFiscalStorage(entry.fiscalState, pid, pid);
+        } else {
+          purgeProfileFiscalStorage(pid);
+        }
+      }
+      if (Array.isArray(entry.deletedTombstones) && typeof saveDeletedTombstones === 'function') {
+        saveDeletedTombstones(entry.deletedTombstones, pid);
+      }
+      if (entry.profile && typeof entry.profile === 'object' && Object.keys(entry.profile).length > 0) {
+        if (typeof saveProfile === 'function') {
+          saveProfile(entry.profile, pid);
+        } else if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('autogest_profile_' + pid, JSON.stringify(entry.profile));
+          if (pid === 'legacy') {
+            localStorage.setItem('autogest_profile', JSON.stringify(entry.profile));
+            localStorage.setItem('autogest_profile_legacy', JSON.stringify(entry.profile));
+          }
+        }
+      }
+    }
+
+    const finalActiveId = bundle.activeProfileId || 'legacy';
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('autogest_active_profile_id', finalActiveId);
+    }
+    if (typeof initDB === 'function') await initDB();
+
+    let sifValid = true;
+    if (typeof verifySifChain === 'function' && typeof getAllFromDB === 'function') {
+      const restoredDocs = await getAllFromDB();
+      const restoredProf = typeof getProfile === 'function' ? (getProfile() || {}) : {};
+      const audit = await verifySifChain(restoredDocs, restoredProf);
+      sifValid = Boolean(audit && audit.isValid);
+      if (!sifValid) {
+        throw new Error(`Verificación Veri*Factu fallida tras restaurar (${audit && audit.errorType ? audit.errorType : 'CHAIN_ERROR'}).`);
+      }
+    }
+
+    return {
+      ok: true,
+      profilesRestored: bundle.profilesData.length,
+      sifValid
+    };
+  } finally {
+    window.isImportingBackupData = false;
+  }
+}
+
+async function runPreUpgradeSafetyShield(targetLabel = 'V3', options = {}) {
+  const bundle = await collectFullMigrationBundle();
+  let sifValid = true;
+  if (typeof verifySifChain === 'function') {
+    const activeEntry = bundle.profilesData.find(p => p.profileId === bundle.activeProfileId) || bundle.profilesData[0];
+    if (activeEntry && Array.isArray(activeEntry.docs)) {
+      const audit = await verifySifChain(activeEntry.docs, activeEntry.profile || {});
+      sifValid = Boolean(audit && audit.isValid);
+    }
+  }
+
+  if (options.triggerDownload !== false && typeof downloadBlob === 'function') {
+    const now = new Date();
+    const dateStr = now.toISOString().slice(0, 10);
+    const filename = `AUTOGEST-RESPALDO-PRE-${String(targetLabel || 'V3').toUpperCase()}-${dateStr}.json`;
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, filename);
+  }
+
+  return { ok: true, sifValid, bundle };
+}
+
+async function startCrossOriginWebMigration(targetBaseUrl, targetLabel = 'V3', options = {}) {
+  const shield = await runPreUpgradeSafetyShield(targetLabel, options);
+  const cleanTarget = String(targetBaseUrl || '').replace(/\/$/, '');
+  const targetUrlObj = new URL(cleanTarget + '/v2.html');
+  targetUrlObj.searchParams.set('migrateFrom', window.location.origin);
+
+  const childWin = window.open(targetUrlObj.toString(), '_blank');
+  if (!childWin) {
+    return {
+      ok: false,
+      popupBlocked: true,
+      targetUrl: cleanTarget,
+      shield
+    };
+  }
+
+  return new Promise((resolve) => {
+    let completed = false;
+    const timeoutId = setTimeout(() => {
+      if (completed) return;
+      completed = true;
+      window.removeEventListener('message', onMsg);
+      resolve({ ok: false, timeout: true, targetUrl: cleanTarget, shield });
+    }, options.timeoutMs || 25000);
+
+    function onMsg(event) {
+      if (!isAllowedOriginForMigration(event.origin)) return;
+      const msg = event.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'AUTOGEST_MIGRATION_READY') {
+        try {
+          childWin.postMessage({ type: 'AUTOGEST_MIGRATION_PAYLOAD', bundle: shield.bundle }, event.origin);
+        } catch (err) {
+          console.error('Error enviando payload de migración:', err);
+        }
+      } else if (msg.type === 'AUTOGEST_MIGRATION_COMPLETE') {
+        completed = true;
+        clearTimeout(timeoutId);
+        window.removeEventListener('message', onMsg);
+        resolve({ ok: Boolean(msg.ok), details: msg.details || null, targetUrl: cleanTarget, shield });
+      }
+    }
+
+    window.addEventListener('message', onMsg);
+  });
+}
+
+function initCrossOriginMigrationBridge() {
+  if (typeof window === 'undefined' || !window.location || !window.location.search) return;
+  const params = new URLSearchParams(window.location.search);
+  const migrateFrom = params.get('migrateFrom');
+  if (!migrateFrom || !window.opener) return;
+  if (!isAllowedOriginForMigration(migrateFrom)) {
+    console.warn('Migración bloqueada: origen no autorizado:', migrateFrom);
+    return;
+  }
+
+  let handled = false;
+  async function handleIncomingMigration(event) {
+    if (handled || event.origin !== migrateFrom) return;
+    const msg = event.data;
+    if (!msg || msg.type !== 'AUTOGEST_MIGRATION_PAYLOAD' || !msg.bundle) return;
+    handled = true;
+    window.removeEventListener('message', handleIncomingMigration);
+
+    try {
+      const result = await applyFullMigrationBundle(msg.bundle);
+      try {
+        window.opener.postMessage({ type: 'AUTOGEST_MIGRATION_COMPLETE', ok: true, details: result }, migrateFrom);
+      } catch (e) {}
+      const cleanUrl = window.location.pathname + window.location.hash;
+      if (window.history && typeof window.history.replaceState === 'function') {
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+      window.location.reload();
+    } catch (err) {
+      console.error('Error aplicando migración cross-origin:', err);
+      try {
+        window.opener.postMessage({ type: 'AUTOGEST_MIGRATION_COMPLETE', ok: false, error: err.message }, migrateFrom);
+      } catch (e) {}
+    }
+  }
+
+  window.addEventListener('message', handleIncomingMigration);
+  try {
+    window.opener.postMessage({ type: 'AUTOGEST_MIGRATION_READY' }, migrateFrom);
+  } catch (e) {
+    console.error('No se pudo notificar al origen de migración:', e);
+  }
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    try { initCrossOriginMigrationBridge(); } catch (e) { console.error(e); }
+  });
+}
+
+window.isAllowedOriginForMigration = isAllowedOriginForMigration;
+window.collectFullMigrationBundle = collectFullMigrationBundle;
+window.applyFullMigrationBundle = applyFullMigrationBundle;
+window.runPreUpgradeSafetyShield = runPreUpgradeSafetyShield;
+window.startCrossOriginWebMigration = startCrossOriginWebMigration;
+window.initCrossOriginMigrationBridge = initCrossOriginMigrationBridge;
+
 
 if (typeof module !== 'undefined' && module.exports) {
+  module.exports.isAllowedOriginForMigration = isAllowedOriginForMigration;
+  module.exports.collectFullMigrationBundle = collectFullMigrationBundle;
+  module.exports.applyFullMigrationBundle = applyFullMigrationBundle;
   module.exports.mergeSnapshots = mergeSnapshots;
   module.exports.resolveSyncConflict = resolveSyncConflict;
   module.exports.hasValidGoogleDriveToken = hasValidGoogleDriveToken;

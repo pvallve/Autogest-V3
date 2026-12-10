@@ -1036,7 +1036,17 @@ function updateGastoTotal() {
   }
   if (typeof updateCashLimitInlineBanner === 'function') {
     const gMetEl = document.getElementById('g-metodo-pago');
-    updateCashLimitInlineBanner('g-cash-limit-warning', total, gMetEl ? gMetEl.value : 'transferencia');
+    const metVal = gMetEl ? gMetEl.value : 'transferencia';
+    updateCashLimitInlineBanner('g-cash-limit-warning', total, metVal);
+    const gCatEl = document.getElementById('autogest-gasto-cat');
+    const bannerEl = document.getElementById('g-cash-limit-warning');
+    const profCur = typeof getProfile === 'function' ? getProfile() : {};
+    const isDomCur = profCur && (profCur.entityType === 'personal' || profCur.entityType === 'jubilado');
+    if (!isDomCur && bannerEl && gCatEl && gCatEl.value === 'dietas' && String(metVal).toLowerCase() === 'efectivo') {
+      const dietaMsg = '⚠️ Manutención en efectivo (Art. 30.2.5ª.b LIRPF): Hacienda exige pago electrónico (tarjeta, transferencia o Bizum) para deducir dietas en IRPF. En efectivo computará 0,00 €.';
+      bannerEl.textContent = bannerEl.textContent ? `${bannerEl.textContent} · ${dietaMsg}` : dietaMsg;
+      bannerEl.style.display = 'block';
+    }
   }
 }
 
@@ -3328,6 +3338,16 @@ async function renderContabilidad() {
   const m130Data = calculateModelo130QuarterData(allDocs, allGastos, prof, selYear, selQuarter);
   document.getElementById('m130-c01').value = m130Data.c01;
   document.getElementById('m130-c02').value = m130Data.c02;
+  const c02EdsHelp = document.getElementById('m130-c02-eds-help');
+  if (c02EdsHelp) {
+    if (m130Data.gastosDificilJustificacion > 0) {
+      c02EdsHelp.innerHTML = `✨ Incluye <strong>+${eur(m130Data.gastosDificilJustificacion)} €</strong> de Gastos de Difícil Justificación (5% EDS · Art. 30 RIRPF sobre gastos base ${eur(m130Data.gastosDeduciblesSinEds || 0)} €).`;
+      c02EdsHelp.style.display = 'block';
+    } else {
+      c02EdsHelp.innerHTML = '';
+      c02EdsHelp.style.display = 'none';
+    }
+  }
   document.getElementById('m130-c05').value = m130Data.c05;
   document.getElementById('m130-c06').value = m130Data.c06;
   if (document.getElementById('m130-c13')) {
@@ -3666,9 +3686,11 @@ async function renderContabilidad() {
       if (m130CardData.c13 > 0) {
         m130Note = ` Aplicada minoración Art. 110.3.c RIRPF: -${eur(m130CardData.c13)} €`;
       } else if (m130CardData.healthCapApplied) {
-        m130Note = (prof && prof.discapacidad)
-          ? 'Deducción de seguro médico topada a 1.500€ anuales (con discapacidad).'
-          : 'Deducción de seguro médico topada a 500€ anuales.';
+        const limSalud = m130CardData.healthCapLimit || (prof && prof.discapacidad ? 1500 : 500);
+        const benefCount = m130CardData.healthBeneficiaries || 1;
+        m130Note = benefCount > 1
+          ? `Deducción de seguro médico familiar topada a ${eur(limSalud)} € anuales (${benefCount} miembros).`
+          : `Deducción de seguro médico topada a ${eur(limSalud)} € anuales.`;
       } else if (m130CardData.atencionesCapApplied) {
         m130Note = 'Deducción de atenciones a clientes topada al 1% de ingresos.';
       }
@@ -3975,7 +3997,9 @@ async function renderContabilidad() {
       });
       
       let qDeductibleSalud = qSaludBase;
-      const topeSaludQ = prof.discapacidad ? 375 : 125;
+      const topeSaludQ = typeof calculateHealthInsuranceCap === 'function'
+        ? (calculateHealthInsuranceCap(prof, selYear).topeSalud / 4)
+        : (prof.discapacidad ? 375 : 125);
       if (qSaludBase > topeSaludQ) {
         qDeductibleSalud = topeSaludQ;
       }

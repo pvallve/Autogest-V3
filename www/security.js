@@ -421,9 +421,15 @@ async function forgotPin() {
   const aSalt = localStorage.getItem('autogest_security_a_salt');
   const legacyA = localStorage.getItem('autogest_security_a');
 
-  if(!q || (!aHash && !legacyA)) return alert('No configuraste una pregunta de recuperación.');
+  if(!q || (!aHash && !legacyA)) {
+    if (typeof agAlert === 'function') await agAlert('No configuraste una pregunta de recuperación.');
+    else alert('No configuraste una pregunta de recuperación.');
+    return;
+  }
   
-  const answer = prompt(q);
+  const answer = typeof agPrompt === 'function'
+    ? await agPrompt(q, '', { title: 'Recuperación de PIN' })
+    : prompt(q);
   if (!answer) return;
 
   let isValidAnswer = false;

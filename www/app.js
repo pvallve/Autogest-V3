@@ -9725,7 +9725,7 @@ window.startInstallerUpdate = async function() {
 
   // B) MAC: Descargar DMG
   if (platform === 'mac' || platform === 'electron-mac') {
-    const downloadUrl = 'https://github.com/pvallve/Autogest-V2/releases/download/latest-build/AUTOGEST-Setup.dmg';
+    const downloadUrl = 'https://github.com/pvallve/Autogest-V3/releases/download/latest-build/AUTOGEST-Setup.dmg';
     window.open(downloadUrl, '_blank');
     closeUpdatePickerModal();
     return;
@@ -9802,9 +9802,105 @@ window.startInstallerUpdate = async function() {
   }
 
   // D) NAVEGADOR WINDOWS / OTROS: Abrir descarga de instalador
-  const downloadUrl = 'https://github.com/pvallve/Autogest-V2/releases/download/latest-build/AUTOGEST-Setup.exe';
+  const downloadUrl = 'https://github.com/pvallve/Autogest-V3/releases/download/latest-build/AUTOGEST-Setup.exe';
   window.open(downloadUrl, '_blank');
   closeUpdatePickerModal();
+};
+
+// 🚀 Cambio de canal bidireccional V3 <-> V2 con Escudo Anti-Pérdida Veri*Factu
+window.startChannelSwitch = async function(targetChannel = 'v2', mode = 'ota') {
+  const isToV3 = String(targetChannel).toLowerCase() === 'v3';
+  const targetLabel = isToV3 ? 'V3' : 'V2';
+  const targetBaseUrl = isToV3 ? 'https://autogest-v3.netlify.app' : 'https://autogest-v2.netlify.app';
+  const defaultRepo = isToV3 ? 'Autogest-V3' : 'Autogest-V2';
+  const zipUrl = `${targetBaseUrl}/update.zip`;
+  const apkUrl = `${targetBaseUrl}/AUTOGEST.apk`;
+  const exeUrl = `https://github.com/pvallve/${defaultRepo}/releases/download/latest-build/AUTOGEST-Setup.exe`;
+  const dmgUrl = `https://github.com/pvallve/${defaultRepo}/releases/download/latest-build/AUTOGEST-Setup.dmg`;
+  const targetVersion = isToV3 ? '3.0.0-alpha.2' : '2.9.63';
+
+  const bodyView = document.getElementById('update-modal-body');
+  const progView = document.getElementById('update-modal-progress-view');
+  const footView = document.getElementById('update-modal-footer');
+  const progTitle = document.getElementById('update-progress-title');
+  const progSub = document.getElementById('update-progress-subtitle');
+  const progBar = document.getElementById('update-progress-bar');
+  const progPct = document.getElementById('update-progress-percent');
+
+  if (bodyView) bodyView.style.display = 'none';
+  if (footView) footView.style.display = 'none';
+  if (progView) progView.style.display = 'block';
+  if (progTitle) progTitle.innerText = `🛡️ Escudo Anti-Pérdida Veri*Factu (${targetLabel})`;
+  if (progSub) progSub.innerText = 'Generando respaldo completo multi-perfil y verificando cadena SHA-256...';
+  if (progBar) progBar.style.width = '25%';
+  if (progPct) progPct.innerText = '25%';
+
+  try {
+    if (typeof runPreUpgradeSafetyShield === 'function') {
+      await runPreUpgradeSafetyShield(targetLabel, { triggerDownload: true });
+    }
+
+    const platform = getAppPlatform();
+    if (mode === 'installer') {
+      if (platform === 'android') { window.open(apkUrl, '_blank'); closeUpdatePickerModal(); return; }
+      if (platform === 'mac' || platform === 'electron-mac') { window.open(dmgUrl, '_blank'); closeUpdatePickerModal(); return; }
+      window.open(exeUrl, '_blank');
+      closeUpdatePickerModal();
+      return;
+    }
+
+    if (platform === 'android' && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorUpdater) {
+      if (progBar) progBar.style.width = '60%';
+      const CapacitorUpdater = window.Capacitor.Plugins.CapacitorUpdater;
+      const dl = await CapacitorUpdater.download({ version: targetVersion, url: zipUrl });
+      if (!dl || !dl.id) throw new Error(`Fallo al descargar OTA ${targetLabel}`);
+      localStorage.setItem('autogest_ota_version', targetVersion);
+      await CapacitorUpdater.set({ id: dl.id });
+      return;
+    }
+
+    if (platform.startsWith('electron')) {
+      if (progBar) progBar.style.width = '60%';
+      const resp = await fetch('/api/update/hot-apply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Autogest-Token': window.__AUTOGEST_RPC_TOKEN__ || '' },
+        body: JSON.stringify({ url: zipUrl })
+      });
+      if (resp.status === 400) {
+        const pkgUrl = platform === 'electron-mac' ? dmgUrl : exeUrl;
+        window.open(pkgUrl, '_blank');
+        closeUpdatePickerModal();
+        return;
+      }
+      const resJson = await resp.json();
+      if (!resp.ok || !resJson.success) throw new Error(resJson.error || `Error aplicando canal ${targetLabel}`);
+      localStorage.setItem('autogest_ota_version', targetVersion);
+      if (progBar) progBar.style.width = '100%';
+      if (progPct) progPct.innerText = '100%';
+      setTimeout(() => { window.location.reload(); }, 800);
+      return;
+    }
+
+    if (progBar) progBar.style.width = '65%';
+    if (progPct) progPct.innerText = '65%';
+    if (progSub) progSub.innerText = `Abriendo AUTOGEST ${targetLabel} y transfiriendo todos tus perfiles e IndexedDB...`;
+    const migRes = await startCrossOriginWebMigration(targetBaseUrl, targetLabel, { triggerDownload: false });
+    if (migRes && migRes.ok) {
+      if (progBar) progBar.style.width = '100%';
+      if (progPct) progPct.innerText = '100%';
+      if (progTitle) progTitle.innerText = `✅ ¡Migración a ${targetLabel} completada!`;
+      if (progSub) progSub.innerText = `Todos tus perfiles y facturas Veri*Factu ya están en ${targetBaseUrl}.`;
+    } else if (migRes && migRes.popupBlocked) {
+      if (progSub) progSub.innerHTML = `Tu navegador bloqueó la ventana emergente. Ya tienes descargado el respaldo JSON; abre <a href="${esc(targetBaseUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary); font-weight:700;">${esc(targetBaseUrl)}</a> e impórtalo en Ajustes.`;
+    } else {
+      if (progSub) progSub.innerText = `Ventana de ${targetLabel} abierta. Si no se completó automáticamente, importa el archivo JSON recién descargado en Ajustes.`;
+    }
+    if (footView) footView.style.display = 'flex';
+  } catch (err) {
+    console.error('Error en cambio de canal:', err);
+    alert('Error durante la migración: ' + err.message);
+    closeUpdatePickerModal();
+  }
 };
 
 window.goToCRM = goToCrm;

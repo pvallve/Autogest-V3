@@ -206,10 +206,11 @@ async function runIntegrationTests() {
       // Casilla 01 (Ingresos): 1000 + 500 = 1500 €
       assert(Math.abs(m130.c01 - 1500) < 0.05, `Casilla 01 Ingresos debe ser 1500 €, obtenido: ${m130.c01}`);
 
-      // Casilla 02 (Gastos): 300 €
-      assert(Math.abs(m130.c02 - 300) < 0.05, `Casilla 02 Gastos debe ser 300 €, obtenido: ${m130.c02}`);
+      // Casilla 02 Oficial AEAT (Gastos + 5% Difícil Justificación Art. 30 RIRPF): 300 + 5% de 1200 (60) = 360 €
+      assert(Math.abs(m130.gastosDificilJustificacion - 60) < 0.05, `Gastos Difícil Justificación (5%) deben ser 60 €, obtenido: ${m130.gastosDificilJustificacion}`);
+      assert(Math.abs(m130.c02 - 360) < 0.05, `Casilla 02 Oficial AEAT (con 5% EDS) debe ser 360 €, obtenido: ${m130.c02}`);
 
-      // Casilla 03 (Rendimiento Neto con 5% Difícil Justificación Art. 30 RIRPF): (1500 - 300) - 5% = 1140 €
+      // Casilla 03 (Rendimiento Neto = c01 - c02): 1500 - 360 = 1140 €
       assert(Math.abs(m130.c03 - 1140) < 0.05, `Casilla 03 Rendimiento debe ser 1140 €, obtenido: ${m130.c03}`);
 
       // Casilla 04 (20% de 1140 €): 228 €

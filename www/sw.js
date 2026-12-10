@@ -1,4 +1,4 @@
-const CACHE_NAME = 'autogest-v3-0-5';
+const CACHE_NAME = 'autogest-v3-0-6';
 const ASSETS = [
   '/',
   '/index.html',
@@ -48,6 +48,7 @@ const ASSETS = [
   '/html2canvas.min.js',
   '/jspdf.umd.min.js',
   '/xlsx.mini.min.js',
+  '/jszip.min.js',
   '/manifest.json',
   '/AUTOGEST.png',
   '/AUTOGEST LOGO.png',

@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AUTOGEST · Panel de Pruebas Unitarias</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-main: #121415;
@@ -199,6 +198,7 @@
   <script src="xlsx.mini.min.js"></script>
   <script src="html2canvas.min.js"></script>
   <script src="jspdf.umd.min.js"></script>
+  <script src="jszip.min.js"></script>
   <script src="i18n.js"></script>
 
   <!-- Load Split Modules -->
@@ -4298,7 +4298,7 @@ test('saveProfileFromUI guarda perfil correctamente sin error "profiles is not d
 
         const m130Res = calculateModelo130QuarterData(docs, [gastoMinorista], profMinorista, 2026, 1);
         assert(Math.abs(m130Res.c01 - 1000) < 0.01, `Casilla [01] Ingresos debe ser 1000 €, obtenido: ${m130Res.c01}`);
-        assert(Math.abs(m130Res.c02 - 126.20) < 0.01, `Casilla [02] Gastos Deducibles debe deducir el total de la factura de compra (126,20 € = Base + IVA + Recargo), obtenido: ${m130Res.c02}`);
+        assert(Math.abs(m130Res.c02 - 169.89) < 0.01, `Casilla [02] Oficial AEAT (126,20 € + 5% EDS 43,69 €) debe ser 169,89 €, obtenido: ${m130Res.c02}`);
       });
 
       test('Sincronización UI del formulario de Gastos (#g-iva -> #g-recargo-pct) y banner de exención en Modelo 303 (#m303-recargo-equivalencia-banner)', () => {
@@ -8008,6 +8008,204 @@ test('saveProfileFromUI guarda perfil correctamente sin error "profiles is not d
           if (prev === null) window.V3Motion.setReducedMotion(null);
           else window.V3Motion.setReducedMotion(prev === 'true');
         }
+      });
+    });
+
+    describe('Privacidad Zero-Egress en Arranque y Carga Bajo Demanda (v2.9.61)', () => {
+      test('JSZip se carga 100% en local y genera archivos ZIP sin conexión externa', async () => {
+        assert(typeof window.JSZip === 'function', 'JSZip debe estar disponible localmente en window.JSZip');
+        const zip = new window.JSZip();
+        zip.file('zero_egress.txt', 'AUTOGEST LOCAL-FIRST');
+        const out = await zip.generateAsync({ type: 'uint8array' });
+        assert(out && out.length > 0, 'JSZip local debe generar blobs ZIP válidos offline');
+      });
+
+      test('Google Identity Services y Tesseract OCR solo se cargan bajo demanda (Zero-Egress Boot)', () => {
+        assert(typeof window.ensureGoogleIdentityLoaded === 'function', 'Debe existir ensureGoogleIdentityLoaded en sync.js');
+        assert(typeof window.ensureTesseractLoaded === 'function', 'Debe existir ensureTesseractLoaded en ocr.js');
+        const gsiTag = document.querySelector('script[src*="accounts.google.com/gsi/client"]');
+        const tessTag = document.querySelector('script[src*="tesseract.min.js"]');
+        assert(!gsiTag, 'No debe existir script de Google Identity cargado automáticamente en el arranque');
+        assert(!tessTag, 'No debe existir script de Tesseract cargado automáticamente en el arranque');
+      });
+    });
+
+    describe('Mejoras Fiscales IRPF: M130 Casilla 02 (5% EDS), Dietas Efectivo, Seguro Familiar y PPES (v2.9.62)', () => {
+      test('Modelo 130 integra el 5% de Difícil Justificación en Casilla [02], aplica tope 500 €/trim. y excluye Directa Normal', () => {
+        const docs = [{ type: 'factura', fecha: '15/02/2026', bruto: 50000, ivaAmt: 10500, total: 60500, partidas: [{ cant: 1, precio: 50000, iva: 21 }] }];
+        const gastos = [{ fecha: '2026-02-20', categoria: 'corriente', base: 20000, ivaRate: 21, ivaAmt: 4200, total: 24200 }];
+
+        const q1 = calculateModelo130QuarterData(docs, gastos, { entityType: 'autonomo', irpfRegime: 'directa' }, 2026, 1);
+        assert.equal(q1.gastosDeduciblesSinEds, 20000, 'Gastos sin EDS en 1T = 20.000 €');
+        assert.equal(q1.gastosDificilJustificacion, 500, 'Tope 1T de difícil justificación = 500 €');
+        assert.equal(q1.c02, 20500, 'Casilla [02] oficial AEAT en 1T = 20.500 €');
+        assert.equal(q1.c03, 29500, 'Casilla [03] = c01 - c02 = 29.500 €');
+
+        const q4 = calculateModelo130QuarterData(docs, gastos, { entityType: 'autonomo', irpfRegime: 'directa' }, 2026, 4);
+        assert.equal(q4.gastosDificilJustificacion, 1500, '5% en 4T sobre 30.000 € = 1.500 €');
+        assert.equal(q4.c02, 21500, 'Casilla [02] oficial AEAT en 4T = 21.500 €');
+        assert.equal(q4.c03, 28500, 'Casilla [03] en 4T = 28.500 €');
+
+        const qNormal = calculateModelo130QuarterData(docs, gastos, { entityType: 'autonomo', irpfRegime: 'directa_normal' }, 2026, 4);
+        assert.equal(qNormal.gastosDificilJustificacion, 0, 'Directa Normal no aplica 5% EDS');
+        assert.equal(qNormal.c02, 20000, 'Casilla [02] en Directa Normal = 20.000 €');
+      });
+
+      test('Dietas pagadas en efectivo computan 0 € en IRPF (Art. 30.2.5ª.b LIRPF) y con tarjeta respetan tope diario', () => {
+        const gCash = [{ fecha: '2026-02-10', categoria: 'dietas', base: 25, metodoPago: 'efectivo', dietaPernocta: false, dietaExtranjero: false }];
+        const rCash = calculateModelo130QuarterData([], gCash, { entityType: 'autonomo' }, 2026, 1);
+        assert.equal(rCash.c02, 0, 'Dieta pagada en efectivo debe computar 0 €');
+
+        const gCard = [{ fecha: '2026-02-10', categoria: 'dietas', base: 40, metodoPago: 'tarjeta', dietaPernocta: false, dietaExtranjero: false }];
+        const rCard = calculateModelo130QuarterData([], gCard, { entityType: 'autonomo' }, 2026, 1);
+        assert.equal(rCard.c02, 26.67, 'Dieta pagada con tarjeta sin pernocta en España debe topar en 26,67 €');
+      });
+
+      test('Seguro médico familiar (Art. 30.2.5ª.a LIRPF) suma 500 €/1.500 € por titular, cónyuge e hijos < 25 años', () => {
+        assert(typeof calculateHealthInsuranceCap === 'function', 'Falta calculateHealthInsuranceCap');
+        const capSolo = calculateHealthInsuranceCap({ entityType: 'autonomo', discapacidad: false }, 2026);
+        assert.equal(capSolo.topeSalud, 500, 'Titular soltero sin discapacidad = 500 €');
+
+        const capFamilia = calculateHealthInsuranceCap({
+          entityType: 'autonomo',
+          familia: {
+            estadoCivil: 'casado',
+            hijos: [
+              { anyoNacimiento: 2020, discapacidad: false },
+              { anyoNacimiento: 2015, discapacidad: 33 },
+              { anyoNacimiento: 1995, discapacidad: false }
+            ]
+          }
+        }, 2026);
+        assert.equal(capFamilia.topeSalud, 3000, 'Familia con cónyuge, 1 hijo <25 y 1 hijo disc = 3.000 €');
+        assert.equal(capFamilia.beneficiariesCount, 4, 'Deben computar 4 beneficiarios elegibles');
+
+        const m130Fam = calculateModelo130QuarterData([], [{ fecha: '2026-02-10', categoria: 'salud', base: 2400 }], {
+          entityType: 'autonomo',
+          familia: { estadoCivil: 'casado', hijos: [{ anyoNacimiento: 2020 }, { anyoNacimiento: 2018 }] }
+        }, 2026, 1);
+        assert.equal(m130Fam.c02, 2000, 'Gasto salud 2.400 € para familia de 4 debe topar en 2.000 €');
+        assert.equal(m130Fam.healthCapApplied, true, 'Debe marcar healthCapApplied = true');
+      });
+
+      test('Simulador de Renta reduce Base Liquidable por Plan de Pensiones (1.500 € particular / 5.750 € autónomo PPES, máx. 30%)', () => {
+        const origGetProfile = window.getProfile;
+        const box = document.createElement('div');
+        box.innerHTML = `
+          <input id="sim-renta-ingresos" value="40000" />
+          <input id="sim-renta-gastos-deducibles" value="10000" />
+          <input id="sim-renta-retenciones" value="0" />
+          <input id="sim-renta-donaciones" value="0" />
+          <input id="sim-renta-plan-pensiones" value="6000" />
+          <select id="sim-renta-edad"><option value="menor65" selected>&lt;65</option></select>
+          <span id="sim-renta-rneto"></span>
+          <span id="sim-renta-reduccion"></span>
+          <div id="sim-renta-row-pensiones" style="display:none;"><strong id="sim-renta-red-pensiones"></strong></div>
+          <span id="sim-renta-pension-hint"></span>
+          <span id="sim-renta-base-liq"></span>
+          <span id="sim-renta-minimo"></span>
+          <span id="sim-renta-cuota-integra"></span>
+          <span id="sim-renta-ded-donaciones"></span>
+          <span id="sim-renta-ded-maternidad"></span>
+          <span id="sim-renta-cuota-liquida"></span>
+          <span id="sim-renta-retenciones-val"></span>
+          <div id="sim-renta-result-badge"><span id="sim-renta-result-type"></span><span id="sim-renta-result-val"></span><p id="sim-renta-result-desc"></p></div>
+        `;
+        document.body.appendChild(box);
+        try {
+          window.getProfile = () => ({ entityType: 'autonomo', familia: {} });
+          calculateRentaSimulation();
+          assert(document.getElementById('sim-renta-red-pensiones').textContent.includes(eur(5750)), 'Autónomo con PPES debe topar en 5.750 €');
+          assert(document.getElementById('sim-renta-base-liq').textContent.includes(eur(24250)), 'Base liquidable autónomo = 30.000 - 5.750 = 24.250 €');
+
+          window.getProfile = () => ({ entityType: 'personal', familia: {} });
+          calculateRentaSimulation();
+          assert(document.getElementById('sim-renta-red-pensiones').textContent.includes(eur(1500)), 'Particular debe topar Plan de Pensiones en 1.500 €');
+
+          document.getElementById('sim-renta-ingresos').value = '15000';
+          document.getElementById('sim-renta-gastos-deducibles').value = '5000';
+          document.getElementById('sim-renta-plan-pensiones').value = '5750';
+          window.getProfile = () => ({ entityType: 'autonomo', familia: {} });
+          calculateRentaSimulation();
+          assert(document.getElementById('sim-renta-red-pensiones').textContent.includes(eur(3000)), 'Debe respetar el tope del 30% de rendimientos netos (3.000 €)');
+        } finally {
+          window.getProfile = origGetProfile;
+          box.remove();
+        }
+      });
+    });
+
+    describe('Migración Bidireccional V2 <-> V3 sin pérdida de datos y Escudo VeriFactu', () => {
+      test('isAllowedOriginForMigration valida estrictamente orígenes oficiales V2/V3 y locales', () => {
+        assert.equal(typeof isAllowedOriginForMigration, 'function', 'isAllowedOriginForMigration debe existir');
+        assert.equal(isAllowedOriginForMigration('https://autogest-v2.netlify.app'), true);
+        assert.equal(isAllowedOriginForMigration('https://autogest-v3.netlify.app'), true);
+        assert.equal(isAllowedOriginForMigration('http://localhost:43210'), true);
+        assert.equal(isAllowedOriginForMigration('http://127.0.0.1:18903'), true);
+        assert.equal(isAllowedOriginForMigration('https://attacker.com'), false);
+        assert.equal(isAllowedOriginForMigration('https://autogest-v2.netlify.app.evil.com'), false);
+        assert.equal(isAllowedOriginForMigration(null), false);
+      });
+
+      test('Ciclo collectFullMigrationBundle -> clearAllStores -> applyFullMigrationBundle preserva cadena VeriFactu SHA-256 bit a bit', async () => {
+        assert.equal(typeof collectFullMigrationBundle, 'function');
+        assert.equal(typeof applyFullMigrationBundle, 'function');
+        assert.equal(typeof runPreUpgradeSafetyShield, 'function');
+        assert.equal(typeof window.startChannelSwitch, 'function');
+
+        const prevActive = localStorage.getItem('autogest_active_profile_id');
+        localStorage.setItem('autogest_active_profile_id', 'legacy');
+        await initDB();
+        await clearAllStores();
+        const profObj = { emisorName: 'Taller Migración SL', emisorNif: 'B12345678', entityType: 'sociedad' };
+        saveProfile(profObj, 'legacy');
+
+        const cli = { id: 401, nombre: 'Cliente Migrado SA', nif: 'A87654321', email: 'cli@migrado.es' };
+        await saveClienteToDB(cli);
+        const gasto = { id: 402, fecha: '2026-05-10', proveedor: 'Suministros SL', concepto: 'Material taller', base: 100, ivaRate: 21, ivaAmt: 21, total: 121, status: 'pagado', estado_pago: 'pagado' };
+        await saveGastoToDB(gasto);
+
+        const fact = {
+          id: 403,
+          type: 'factura',
+          num: 'F-MIG-001',
+          fecha: '2026-05-11',
+          cliente: cli.nombre,
+          dni: cli.nif,
+          bruto: 500,
+          ivaRate: 21,
+          ivaAmt: 105,
+          total: 605,
+          partidas: [{ desc: 'Servicio Técnico', cant: 1, precio: 500, iva: 21 }]
+        };
+        await saveToDB(fact);
+        const savedFactBefore = await getFromDB(403);
+        assert(savedFactBefore && savedFactBefore.hash && savedFactBefore.hash.length === 64, 'La factura origen debe tener hash SHA-256 válido');
+
+        const shield = await runPreUpgradeSafetyShield('V2', { triggerDownload: false });
+        assert.equal(shield.ok, true);
+        assert.equal(shield.sifValid, true);
+        assert(shield.bundle && shield.bundle.bundleVersion === '3.0-migration');
+
+        await clearAllStores();
+        const afterClear = await getAllFromDB();
+        assert.equal(afterClear.length, 0, 'IndexedDB debe quedar vacía antes de restaurar');
+
+        const applied = await applyFullMigrationBundle(shield.bundle);
+        assert.equal(applied.ok, true);
+        assert.equal(applied.sifValid, true, 'La verificación VeriFactu tras migrar debe ser válida');
+
+        const savedFactAfter = await getFromDB(403);
+        assert(savedFactAfter, 'La factura debe existir tras la migración');
+        assert.equal(savedFactAfter.hash, savedFactBefore.hash, 'El hash SHA-256 VeriFactu debe conservarse idéntico carácter a carácter');
+        assert.equal(savedFactAfter.prevHash, savedFactBefore.prevHash, 'El prevHash VeriFactu debe conservarse idéntico');
+
+        const clientesAfter = await getAllClientesFromDB();
+        const gastosAfter = await getAllGastosFromDB();
+        assert(clientesAfter.some(c => c.nombre === 'Cliente Migrado SA'), 'Cliente CRM migrado debe estar presente');
+        assert(gastosAfter.some(g => g.concepto === 'Material taller' && g.total === 121), 'Gasto migrado debe estar presente');
+
+        if (prevActive !== null) localStorage.setItem('autogest_active_profile_id', prevActive);
       });
     });
 

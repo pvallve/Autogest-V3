@@ -104,7 +104,10 @@ function renderUnitOptionsHtml(selectedUnit = 'uds', includeCreateNew = true) {
 }
 
 async function promptCreateCustomUnit(onCreatedCallback, targetSelect = null) {
-  const sym = prompt('Introduce la abreviatura o símbolo de la nueva unidad\n(Ejemplos: ton, palet, viaje, noche, sesión, kw/h, rollo, bidón):');
+  const askUnit = typeof agPrompt === 'function'
+    ? (m, def, opts) => agPrompt(m, def, opts)
+    : (m, def) => Promise.resolve(prompt(m, def));
+  const sym = await askUnit('Introduce la abreviatura o símbolo de la nueva unidad\n(Ejemplos: ton, palet, viaje, noche, sesión, kw/h, rollo, bidón):', '', { title: 'Nueva unidad personalizada', placeholder: 'Ej. palet, viaje...' });
   if (!sym || !sym.trim()) {
     if (targetSelect && targetSelect.dataset.prevVal) {
       targetSelect.value = targetSelect.dataset.prevVal;
@@ -112,7 +115,7 @@ async function promptCreateCustomUnit(onCreatedCallback, targetSelect = null) {
     return;
   }
   
-  const desc = prompt(`Introduce una breve descripción para "${sym.trim().toLowerCase()}" (Opcional):\n(Ej: Toneladas métricas, Palets de material, Viaje de transporte...)`) || '';
+  const desc = (await askUnit(`Introduce una breve descripción para "${sym.trim().toLowerCase()}" (Opcional):\n(Ej: Toneladas métricas, Palets de material, Viaje de transporte...)`, '', { title: 'Descripción de la unidad (Opcional)', placeholder: 'Opcional' })) || '';
   
   const cleanId = await addCustomProductUnit(sym.trim(), desc.trim());
   if (cleanId) {

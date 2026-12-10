@@ -47,6 +47,7 @@ function calculateRentaSimulation() {
   const gastosDeducibles = parseFloat(document.getElementById('sim-renta-gastos-deducibles')?.value) || 0;
   const retenciones = parseFloat(document.getElementById('sim-renta-retenciones')?.value) || 0;
   const donaciones = parseFloat(document.getElementById('sim-renta-donaciones')?.value) || 0;
+  const planPensionesInput = Math.max(0, parseFloat(document.getElementById('sim-renta-plan-pensiones')?.value) || 0);
   const edadSelect = document.getElementById('sim-renta-edad')?.value || '65';
 
   const prof = (typeof getProfile === 'function') ? getProfile() : {};
@@ -59,7 +60,12 @@ function calculateRentaSimulation() {
   const rendimientoNeto = Math.max(0, ingresos - gastosDeducibles);
   // Art. 20 LIRPF solo aplica a rendimientos del trabajo/pensiones, nunca a actividades económicas
   const reduccionTrabajo = isTrabajoProfile ? calcularReduccionRendimientoTrabajo(rendimientoNeto) : 0;
-  const baseLiquidable = Math.max(0, rendimientoNeto - reduccionTrabajo);
+  // Art. 52 LIRPF: Plan de Pensiones Individual (1.500 €) + Plan de Empleo Simplificado Autónomos PPES (+4.250 € = 5.750 €), máx. 30% rend. netos
+  const maxPensionAbs = isTrabajoProfile ? 1500 : 5750;
+  const maxPension30 = Math.round((rendimientoNeto * 0.30 + Number.EPSILON) * 100) / 100;
+  const maxPensionEfectivo = Math.min(maxPensionAbs, maxPension30);
+  const reduccionPensiones = Math.round((Math.min(planPensionesInput, maxPensionEfectivo) + Number.EPSILON) * 100) / 100;
+  const baseLiquidable = Math.max(0, Math.round((rendimientoNeto - reduccionTrabajo - reduccionPensiones + Number.EPSILON) * 100) / 100);
 
   // 2. Mínimo del Titular (Art. 57 LIRPF)
   const titularAge = fam.anyoNacimientoTitular ? (currentYear - parseInt(fam.anyoNacimientoTitular, 10)) : (prof.entityType === 'jubilado' ? 66 : 0);
@@ -249,6 +255,20 @@ function calculateRentaSimulation() {
   };
   setEl('sim-renta-rneto', eur(rendimientoNeto) + ' €');
   setEl('sim-renta-reduccion', (reduccionTrabajo > 0 ? '-' : '') + eur(reduccionTrabajo) + ' €');
+  setEl('sim-renta-red-pensiones', (reduccionPensiones > 0 ? '-' : '') + eur(reduccionPensiones) + ' €');
+  const rowPensiones = document.getElementById('sim-renta-row-pensiones');
+  if (rowPensiones) {
+    rowPensiones.style.display = reduccionPensiones > 0 ? 'flex' : 'none';
+  }
+  const hintPensionEl = document.getElementById('sim-renta-pension-hint');
+  if (hintPensionEl) {
+    const capTxt = isTrabajoProfile
+      ? `Tope legal Art. 52 LIRPF: 1.500 € (máx. 30% rend. netos → ${eur(maxPensionEfectivo)} €)`
+      : `Tope autónomo (1.500 € indiv. + 4.250 € PPES = 5.750 € · máx. 30% rend. netos → ${eur(maxPensionEfectivo)} €)`;
+    hintPensionEl.textContent = planPensionesInput > maxPensionEfectivo
+      ? `${capTxt}. Aportación topada a ${eur(reduccionPensiones)} €.`
+      : capTxt;
+  }
   setEl('sim-renta-base-liq', eur(baseLiquidable) + ' €');
   setEl('sim-renta-minimo', eur(minimoPersonalYFamiliarTitular) + ' €');
   setEl('sim-renta-cuota-integra', eur(cuotaIntegraTitular) + ' €');
@@ -623,6 +643,8 @@ async function exportRentaSimulacionPDF() {
 
   const rNeto = document.getElementById('sim-renta-rneto')?.textContent || '0,00 €';
   const reduccion = document.getElementById('sim-renta-reduccion')?.textContent || '0,00 €';
+  const redPensiones = document.getElementById('sim-renta-red-pensiones')?.textContent || '-0,00 €';
+  const rowPensionesVisible = document.getElementById('sim-renta-row-pensiones')?.style.display !== 'none';
   const baseLiq = document.getElementById('sim-renta-base-liq')?.textContent || '0,00 €';
   const minimo = document.getElementById('sim-renta-minimo')?.textContent || '0,00 €';
   const cIntegra = document.getElementById('sim-renta-cuota-integra')?.textContent || '0,00 €';
@@ -690,6 +712,7 @@ async function exportRentaSimulacionPDF() {
     { c: '[0019] Gastos Fiscalmente Deducibles (Seguridad Social, colegios obligatorios)', val: `-${eur(parseFloat(gastosDed) || 0)} €`, bold: false },
     { c: '[0022] Rendimiento Neto Previo del Trabajo', val: rNeto, bold: true },
     { c: '[0024] Reducción por Obtención de Rendimientos del Trabajo (Art. 20 LIRPF)', val: reduccion, bold: false },
+    ...(rowPensionesVisible ? [{ c: '[0465] Reducción Plan de Pensiones / PPES Autónomos (Art. 52 LIRPF)', val: redPensiones, bold: false }] : []),
     { c: '[0435] Base Liquidable General Sometida a Gravamen', val: baseLiq, bold: true },
     { c: '[0511] Mínimo Personal y Familiar Exento de Gravamen', val: minimo, bold: false },
     { c: '[0545] Cuota Íntegra Estatal y Autonómica (Escala Progresiva)', val: cIntegra, bold: false },
