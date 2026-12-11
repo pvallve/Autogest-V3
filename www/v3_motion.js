@@ -22,7 +22,8 @@
     { selector: '#view-hub-ajustes .config-tabs.v3-underline-tabs', active: '.config-tab.active', variant: 'underline' },
     { selector: '.v2-bottom-nav', active: '.v2-nav-btn.active', variant: 'pill' },
     { selector: '#view-editor .bottom-nav', active: '.nav-item.active', variant: 'pill' },
-    { selector: '.pls-mode-toggle', active: '.pls-mode-btn.active', variant: 'pill', extraClass: 'v3-tab-indicator--solid' }
+    { selector: '.pls-mode-toggle', active: '.pls-mode-btn.active', variant: 'pill', extraClass: 'v3-tab-indicator--solid' },
+    { selector: '.dashboard-period-selector', active: '.v3-period-btn.active', variant: 'pill', extraClass: 'v3-tab-indicator--segment' }
   ];
 
   const KPI_IDS = [
@@ -68,6 +69,10 @@
   let pendingUndo = null;
   let toastAnimToken = 0;
   let toastAnimInstance = null;
+  let popoverAnimToken = 0;
+  let popoverAnimInstance = null;
+  let popoverAnchorEl = null;
+  let popoverClosing = false;
   let resizeRaf = 0;
   let resizeObserver = null;
   let initialized = false;
@@ -342,9 +347,15 @@
     if (typeof window.switchV2Hub === 'function' && !window.switchV2Hub.__v3MotionWrapped) {
       const origSwitchV2Hub = window.switchV2Hub;
       const wrappedSwitchV2Hub = function (hubId, targetSubTab, pushHistory) {
+        const prevHub = lastHubId;
         const dir = computeDirection(HUB_ORDER, lastHubId, hubId);
         const changed = hubId !== lastHubId;
         lastHubId = hubId;
+
+        closeSelectPopover(true);
+        if (prevHub === 'hub-inicio' && hubId !== 'hub-inicio' && typeof window.resetDashPeriodToCurrent === 'function') {
+          window.resetDashPeriodToCurrent(true);
+        }
 
         insideHubSwitch = true;
         let res;
@@ -1684,9 +1695,266 @@
       wrappedRemoveSub.__v3MotionWrapped = true;
       window.removeSubPartida = wrappedRemoveSub;
     }
+
+    if (typeof window.goToEditor === 'function' && !window.goToEditor.__v3MotionWrapped) {
+      const origGoToEditor = window.goToEditor;
+      const wrappedGoToEditor = function () {
+        closeSelectPopover(true);
+        if (lastHubId === 'hub-inicio' && typeof window.resetDashPeriodToCurrent === 'function') {
+          window.resetDashPeriodToCurrent(true);
+        }
+        return origGoToEditor.apply(this, arguments);
+      };
+      wrappedGoToEditor.__v3MotionWrapped = true;
+      window.goToEditor = wrappedGoToEditor;
+    }
+
+    if (typeof window.goToProfileSelection === 'function' && !window.goToProfileSelection.__v3MotionWrapped) {
+      const origGoToProfiles = window.goToProfileSelection;
+      const wrappedGoToProfiles = function () {
+        closeSelectPopover(true);
+        if (lastHubId === 'hub-inicio' && typeof window.resetDashPeriodToCurrent === 'function') {
+          window.resetDashPeriodToCurrent(true);
+        }
+        return origGoToProfiles.apply(this, arguments);
+      };
+      wrappedGoToProfiles.__v3MotionWrapped = true;
+      window.goToProfileSelection = wrappedGoToProfiles;
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // REUSABLE COMPACT SELECT POPOVER PORTAL (Zero native full-screen select)
+  // ------------------------------------------------------------------------
+  function ensureSelectPopover() {
+    let pop = document.getElementById('v3-select-popover');
+    if (pop) return pop;
+    pop = document.createElement('div');
+    pop.id = 'v3-select-popover';
+    pop.className = 'v3-select-popover';
+    pop.setAttribute('role', 'listbox');
+    pop.hidden = true;
+    const list = document.createElement('div');
+    list.className = 'v3-select-popover-list';
+    pop.appendChild(list);
+    document.body.appendChild(pop);
+
+    pop.addEventListener('keydown', (e) => {
+      if (!e) return;
+      const items = Array.from(pop.querySelectorAll('.v3-select-option'));
+      if (!items.length) return;
+      const curIdx = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        const anchor = popoverAnchorEl;
+        closeSelectPopover(false);
+        if (anchor && typeof anchor.focus === 'function') {
+          try { anchor.focus(); } catch (err) {}
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const next = items[(curIdx + 1) % items.length];
+        if (next) next.focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prev = items[curIdx <= 0 ? items.length - 1 : curIdx - 1];
+        if (prev) prev.focus();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        items[0].focus();
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        items[items.length - 1].focus();
+      }
+    });
+
+    return pop;
+  }
+
+  function closeSelectPopover(immediate) {
+    const pop = document.getElementById('v3-select-popover');
+    const anchor = popoverAnchorEl;
+    if (anchor) {
+      anchor.setAttribute('aria-expanded', 'false');
+    }
+    popoverAnchorEl = null;
+
+    if (!pop || pop.hidden) {
+      popoverClosing = false;
+      return;
+    }
+
+    popoverAnimToken += 1;
+    const token = popoverAnimToken;
+    if (popoverAnimInstance && typeof popoverAnimInstance.cancel === 'function') {
+      try { popoverAnimInstance.cancel(); } catch (e) {}
+      popoverAnimInstance = null;
+    }
+
+    if (immediate || isReducedMotion() || typeof pop.animate !== 'function') {
+      popoverClosing = false;
+      pop.hidden = true;
+      return;
+    }
+
+    popoverClosing = true;
+    const isTop = pop.getAttribute('data-placement') === 'top';
+    const dy = isTop ? 5 : -5;
+    try {
+      const anim = pop.animate(
+        [
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+          { opacity: 0, transform: 'translate3d(0, ' + dy + 'px, 0) scale(0.97)' }
+        ],
+        { duration: 120, easing: 'cubic-bezier(0.4, 0, 1, 1)' }
+      );
+      popoverAnimInstance = anim;
+      anim.onfinish = () => {
+        if (popoverAnimInstance === anim) popoverAnimInstance = null;
+        if (token === popoverAnimToken) {
+          popoverClosing = false;
+          pop.hidden = true;
+        }
+      };
+      anim.oncancel = () => {
+        if (popoverAnimInstance === anim) popoverAnimInstance = null;
+        if (token === popoverAnimToken) popoverClosing = false;
+      };
+    } catch (e) {
+      popoverClosing = false;
+      pop.hidden = true;
+    }
+  }
+
+  function openSelectPopover(config) {
+    if (!config || !config.anchorEl || !Array.isArray(config.options) || !document.body) {
+      return false;
+    }
+    const anchorEl = config.anchorEl;
+    const pop = ensureSelectPopover();
+    const isOpenSameAnchor = !pop.hidden && !popoverClosing && popoverAnchorEl === anchorEl;
+    if (isOpenSameAnchor) {
+      closeSelectPopover(false);
+      return false;
+    }
+
+    if (popoverAnchorEl && popoverAnchorEl !== anchorEl) {
+      popoverAnchorEl.setAttribute('aria-expanded', 'false');
+    }
+
+    popoverAnimToken += 1;
+    popoverClosing = false;
+    if (popoverAnimInstance && typeof popoverAnimInstance.cancel === 'function') {
+      try { popoverAnimInstance.cancel(); } catch (e) {}
+      popoverAnimInstance = null;
+    }
+
+    popoverAnchorEl = anchorEl;
+    anchorEl.setAttribute('aria-expanded', 'true');
+    if (config.ariaLabel) {
+      pop.setAttribute('aria-label', config.ariaLabel);
+    }
+
+    const listEl = pop.querySelector('.v3-select-popover-list');
+    listEl.innerHTML = '';
+
+    let selectedBtn = null;
+    const selectedVal = config.selectedValue !== undefined && config.selectedValue !== null
+      ? String(config.selectedValue)
+      : '';
+
+    config.options.forEach(opt => {
+      if (!opt) return;
+      const optVal = String(opt.value !== undefined ? opt.value : '');
+      const isSelected = optVal === selectedVal;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'v3-select-option' + (isSelected ? ' is-selected' : '');
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+      btn.dataset.value = optVal;
+
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'v3-select-option-label';
+      labelSpan.textContent = String(opt.label !== undefined ? opt.label : optVal);
+      btn.appendChild(labelSpan);
+
+      if (opt.badge || isSelected) {
+        const metaSpan = document.createElement('span');
+        metaSpan.className = 'v3-select-option-meta';
+        if (opt.badge) {
+          const badge = document.createElement('span');
+          badge.className = 'v3-select-badge';
+          badge.textContent = String(opt.badge);
+          metaSpan.appendChild(badge);
+        }
+        if (isSelected) {
+          const chk = document.createElement('span');
+          chk.className = 'v3-select-check';
+          chk.setAttribute('aria-hidden', 'true');
+          chk.textContent = '✓';
+          metaSpan.appendChild(chk);
+        }
+        btn.appendChild(metaSpan);
+      }
+
+      btn.addEventListener('click', () => {
+        const cb = config.onSelect;
+        closeSelectPopover(false);
+        if (typeof cb === 'function') cb(opt.value, opt);
+      });
+
+      if (isSelected) selectedBtn = btn;
+      listEl.appendChild(btn);
+    });
+
+    const aRect = anchorEl.getBoundingClientRect();
+    const vw = window.innerWidth || document.documentElement.clientWidth || 375;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    const popW = Math.min(260, Math.max(196, Math.round(aRect.width + 44)), Math.max(160, vw - 24));
+    const left = clampVal(Math.round(aRect.right - popW), 12, Math.max(12, vw - popW - 12));
+
+    pop.style.width = popW + 'px';
+    pop.style.left = left + 'px';
+    pop.style.visibility = 'hidden';
+    pop.hidden = false;
+
+    const popH = Math.min(248, pop.offsetHeight || 220);
+    const spaceBelow = vh - aRect.bottom - 76;
+    const openAbove = spaceBelow < 160 && aRect.top > popH + 16;
+    const top = openAbove
+      ? Math.max(12, Math.round(aRect.top - popH - 6))
+      : Math.min(vh - popH - 12, Math.round(aRect.bottom + 6));
+
+    pop.setAttribute('data-placement', openAbove ? 'top' : 'bottom');
+    pop.style.top = top + 'px';
+    pop.style.visibility = '';
+
+    if (selectedBtn && typeof selectedBtn.scrollIntoView === 'function') {
+      try { selectedBtn.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    }
+
+    if (!isReducedMotion() && typeof pop.animate === 'function') {
+      const enterDy = openAbove ? 6 : -6;
+      try {
+        const anim = pop.animate(
+          [
+            { opacity: 0, transform: 'translate3d(0, ' + enterDy + 'px, 0) scale(0.96)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+          ],
+          { duration: 165, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
+        popoverAnimInstance = anim;
+        anim.onfinish = () => { if (popoverAnimInstance === anim) popoverAnimInstance = null; };
+        anim.oncancel = () => { if (popoverAnimInstance === anim) popoverAnimInstance = null; };
+      } catch (e) {}
+    }
+
+    return true;
   }
 
   function handleResize() {
+    closeSelectPopover(true);
     if (resizeRaf) {
       if (typeof window.cancelAnimationFrame === 'function') {
         window.cancelAnimationFrame(resizeRaf);
@@ -1724,6 +1992,14 @@
       document.addEventListener('pointerdown', (e) => {
         clearMagneticElement();
         recordInteractionOrigin(e);
+        const pop = document.getElementById('v3-select-popover');
+        if (pop && !pop.hidden && e && e.target) {
+          const insidePop = pop.contains(e.target);
+          const insideAnchor = popoverAnchorEl && popoverAnchorEl.contains(e.target);
+          if (!insidePop && !insideAnchor) {
+            closeSelectPopover(false);
+          }
+        }
       }, { capture: true, passive: true });
       document.addEventListener('click', recordInteractionOrigin, { capture: true, passive: true });
       document.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -1770,7 +2046,9 @@
     reorderPartidas,
     showUndoToast,
     dismissUndoToast,
-    executePendingUndo
+    executePendingUndo,
+    openSelectPopover,
+    closeSelectPopover
   };
 
   if (document.readyState === 'loading') {

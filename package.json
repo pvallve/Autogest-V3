@@ -1,6 +1,6 @@
 {
   "name": "autogest-v3",
-  "version": "3.0.0-alpha.2",
+  "version": "3.0.0-alpha.3",
   "main": "desktop.js",
   "scripts": {
     "dev": "npx http-server www -p 8080 -c-1",

@@ -2369,6 +2369,115 @@ async function runE2ETests() {
 
     console.log(`✅ E2E Fase A+B+C Motion (${viewport.width}x${viewport.height}): quickBtn=${quickMenuOpenMetrics.btnW}x${quickMenuOpenMetrics.btnH}px, quickMenu=${quickMenuOpenMetrics.menuW}x${quickMenuOpenMetrics.menuH}px, navInd=${ventasIndBefore.navW}x${ventasIndBefore.navH}px, subtabInd=${ventasIndAfter.indW}px(left:${ventasIndBefore.indLeft}->${ventasIndAfter.indLeft}), cfgUnderline=${cfgBefore.indW}x${cfgBefore.indH}px, btnReducedMotion=${cfgBefore.btnW}x${cfgBefore.btnH}px, gutter=${leftActivos.gutter}(left:${leftActivos.tabsLeft}->${leftEmpresa.tabsLeft}), gastoSheet=${modalOriginMetrics.w}x${modalOriginMetrics.h}px, hoverLblW=${phaseBHeaderAndApi.lblW}px(${phaseBHeaderAndApi.lblDisplay}), dragHandle=${dragSetup.handleW}x${dragSetup.handleH}px, undoToast=${undoShown.w}x${undoShown.h}px, pls=${editorMotionMetrics.plsW}x${editorMotionMetrics.plsH}px.`);
 
+    // E2E Dashboard Period Selector Opción B + Popover Compacto + Histórico Dinámico + Reset al salir
+    await page.evaluate(async () => {
+      if (typeof closeEditor === 'function') closeEditor();
+      await saveToDB({
+        id: 999901,
+        type: 'factura',
+        num: 'F-2019-901',
+        fecha: '2019-04-10',
+        cliente: 'Histórico 2019',
+        bruto: 100,
+        ivaRate: 21,
+        ivaAmt: 21,
+        total: 121,
+        status: 'cobrada',
+        timestamp: new Date('2019-04-10T10:00:00Z').getTime()
+      });
+      if (typeof switchV2Hub === 'function') switchV2Hub('hub-inicio', null, false);
+      if (typeof updateDashboard === 'function') await updateDashboard();
+    });
+    await page.waitForTimeout(260);
+
+    // 1er clic en Año (estando en Mes) cambia a Año sin abrir popover
+    await page.click('#d-btn-anio');
+    await page.waitForTimeout(220);
+    const periodStep1 = await page.evaluate(() => {
+      const pop = document.getElementById('v3-select-popover');
+      const bar = document.querySelector('.dashboard-period-selector');
+      const bMes = document.getElementById('d-btn-mes');
+      const bAnio = document.getElementById('d-btn-anio');
+      const barRect = bar ? bar.getBoundingClientRect() : null;
+      const mesRect = bMes ? bMes.getBoundingClientRect() : null;
+      const anioRect = bAnio ? bAnio.getBoundingClientRect() : null;
+      return {
+        activePeriod: typeof activeDashPeriod !== 'undefined' ? activeDashPeriod : '',
+        anioActive: bAnio ? bAnio.classList.contains('active') : false,
+        popHidden: pop ? pop.hidden : true,
+        barW: barRect ? Math.round(barRect.width) : 0,
+        barH: barRect.height ? Math.round(barRect.height) : 0,
+        mesW: mesRect ? Math.round(mesRect.width) : 0,
+        mesH: mesRect ? Math.round(mesRect.height) : 0,
+        anioW: anioRect ? Math.round(anioRect.width) : 0,
+        anioH: anioRect ? Math.round(anioRect.height) : 0
+      };
+    });
+    if (periodStep1.activePeriod !== 'anio' || !periodStep1.anioActive || !periodStep1.popHidden) {
+      throw new Error(`Fallo 1er toque en #d-btn-anio (${viewport.width}x${viewport.height}): ${JSON.stringify(periodStep1)}`);
+    }
+
+    // 2o clic en Año (ya activo) despliega popover compacto con scroll y >= 7 años (hasta 2019)
+    await page.click('#d-btn-anio');
+    await page.waitForTimeout(220);
+    const periodPopMetrics = await page.evaluate(() => {
+      const pop = document.getElementById('v3-select-popover');
+      const r = pop ? pop.getBoundingClientRect() : null;
+      const opts = pop ? pop.querySelectorAll('.v3-select-option') : [];
+      const has2019 = Array.from(opts).some(o => o.dataset.value === '2019');
+      return {
+        hidden: pop ? pop.hidden : true,
+        w: r ? Math.round(r.width) : 0,
+        h: r ? Math.round(r.height) : 0,
+        left: r ? Math.round(r.left) : -1,
+        right: r ? Math.round(r.right) : 9999,
+        optCount: opts.length,
+        has2019,
+        scrollW: document.documentElement.scrollWidth,
+        clientW: document.documentElement.clientWidth
+      };
+    });
+    if (
+      periodPopMetrics.hidden || !periodPopMetrics.has2019 || periodPopMetrics.optCount < 7 ||
+      periodPopMetrics.h <= 0 || periodPopMetrics.h > 270 ||
+      periodPopMetrics.left < 0 || periodPopMetrics.right > viewport.width ||
+      periodPopMetrics.scrollW > periodPopMetrics.clientW
+    ) {
+      throw new Error(`Fallo popover compacto #d-btn-anio (${viewport.width}x${viewport.height}): ${JSON.stringify(periodPopMetrics)}`);
+    }
+
+    // Seleccionar 2019, comprobar memoria dentro del dashboard y reset al salir del dashboard
+    await page.click('#v3-select-popover .v3-select-option[data-value="2019"]');
+    await page.waitForTimeout(220);
+    await page.click('#d-btn-mes');
+    await page.waitForTimeout(180);
+    await page.click('#d-btn-anio');
+    await page.waitForTimeout(180);
+    const rememberedAnio = await page.evaluate(() => ({
+      period: typeof activeDashPeriod !== 'undefined' ? activeDashPeriod : '',
+      val: typeof activeDashPeriodValue !== 'undefined' ? String(activeDashPeriodValue) : '',
+      label: document.querySelector('#d-btn-anio .v3-period-label')?.textContent?.trim(),
+      popHidden: document.getElementById('v3-select-popover')?.hidden
+    }));
+    if (rememberedAnio.period !== 'anio' || rememberedAnio.val !== '2019' || rememberedAnio.label !== '2019' || !rememberedAnio.popHidden) {
+      throw new Error(`Fallo memoria de pestaña en Dashboard (${viewport.width}x${viewport.height}): ${JSON.stringify(rememberedAnio)}`);
+    }
+
+    // Salir del dashboard a Ventas y volver -> debe reiniciar al mes en curso
+    await page.click('.v2-nav-btn[data-hub="hub-ventas"]');
+    await page.waitForTimeout(220);
+    await page.click('.v2-nav-btn[data-hub="hub-inicio"]');
+    await page.waitForTimeout(260);
+    const resetDashCheck = await page.evaluate(() => ({
+      period: typeof activeDashPeriod !== 'undefined' ? activeDashPeriod : '',
+      selIndex: document.getElementById('d-sel-mes')?.selectedIndex,
+      mesActive: document.getElementById('d-btn-mes')?.classList.contains('active')
+    }));
+    if (resetDashCheck.period !== 'mes' || resetDashCheck.selIndex !== 0 || !resetDashCheck.mesActive) {
+      throw new Error(`Fallo reset al mes en curso al volver al Dashboard (${viewport.width}x${viewport.height}): ${JSON.stringify(resetDashCheck)}`);
+    }
+    console.log(`✅ E2E Selector Período B (${viewport.width}x${viewport.height}): bar=${periodStep1.barW}x${periodStep1.barH}px, btnMes=${periodStep1.mesW}x${periodStep1.mesH}px, btnAnio=${periodStep1.anioW}x${periodStep1.anioH}px, popover=${periodPopMetrics.w}x${periodPopMetrics.h}px (opts=${periodPopMetrics.optCount}, 2019=true), reset=OK.`);
+
     await page.close();
   }
 

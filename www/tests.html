@@ -8209,6 +8209,73 @@ test('saveProfileFromUI guarda perfil correctamente sin error "profiles is not d
       });
     });
 
+    describe('Dashboard Period Selector & Popover Reutilizable (Opción B)', () => {
+      it('debe calcular rangos dinámicos en computeDashPeriodOptions() según operaciones reales', () => {
+        const refDate = new Date(2026, 11, 11); // 11 Dic 2026
+        const empty = window.computeDashPeriodOptions([], [], refDate);
+        assert.equal(empty.months.length, 1);
+        assert.equal(empty.quarters.length, 1);
+        assert.equal(empty.years.length, 1);
+        assert.equal(empty.months[0].badge, 'Actual');
+
+        const sevenYears = window.computeDashPeriodOptions(
+          [{ fecha: '2019-04-10', total: 100 }],
+          [],
+          refDate
+        );
+        assert.equal(sevenYears.years.length, 8, 'Debe cubrir 2026..2019 (8 ejercicios)');
+        assert.equal(sevenYears.years[sevenYears.years.length - 1].value, '2019');
+        assert.equal(sevenYears.months[sevenYears.months.length - 1].value, '2019-3');
+        assert.equal(sevenYears.quarters[sevenYears.quarters.length - 1].value, '2019-1');
+
+        const recent = window.computeDashPeriodOptions(
+          [],
+          [{ fecha: '2026-10-05', total: 50 }],
+          refDate
+        );
+        assert.equal(recent.months.length, 3, 'Solo Dic, Nov y Oct 2026');
+        assert.equal(recent.years.length, 1, 'Solo ejercicio 2026');
+      });
+
+      it('debe abrir, seleccionar y cerrar el popover reutilizable V3Motion.openSelectPopover()', () => {
+        const prevRM = localStorage.getItem('autogest_reduced_motion');
+        const anchor = document.createElement('button');
+        anchor.type = 'button';
+        anchor.textContent = 'Mes';
+        anchor.style.cssText = 'position:fixed;top:40px;left:40px;width:90px;height:36px;';
+        document.body.appendChild(anchor);
+        try {
+          window.V3Motion.setReducedMotion(true);
+          let chosen = null;
+          const opened = window.V3Motion.openSelectPopover({
+            anchorEl: anchor,
+            selectedValue: '2026-11',
+            ariaLabel: 'Test selector',
+            options: [
+              { value: '2026-11', label: 'Diciembre 2026', badge: 'Actual' },
+              { value: '2026-10', label: 'Noviembre 2026', badge: '' }
+            ],
+            onSelect: (val) => { chosen = val; }
+          });
+          assert.equal(opened, true);
+          assert.equal(anchor.getAttribute('aria-expanded'), 'true');
+          const pop = document.getElementById('v3-select-popover');
+          assert(pop && pop.hidden === false, 'Popover debe estar visible');
+          const opts = pop.querySelectorAll('.v3-select-option');
+          assert.equal(opts.length, 2);
+          opts[1].click();
+          assert.equal(chosen, '2026-10');
+          assert.equal(pop.hidden, true, 'Popover debe cerrarse tras seleccionar');
+          assert.equal(anchor.getAttribute('aria-expanded'), 'false');
+        } finally {
+          window.V3Motion.closeSelectPopover(true);
+          anchor.remove();
+          if (prevRM === null) window.V3Motion.setReducedMotion(null);
+          else window.V3Motion.setReducedMotion(prevRM === 'true');
+        }
+      });
+    });
+
     let isRunningTests = false;
     async function runAllTests() {
       if (isRunningTests) return;

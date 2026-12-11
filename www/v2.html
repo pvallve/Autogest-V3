@@ -7,15 +7,15 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https://accounts.google.com https://www.googleapis.com https://cdn.jsdelivr.net/npm/tesseract.js@5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5/; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com https://apis.google.com https://cdn.jsdelivr.net/npm/tesseract.js@5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5/; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; object-src 'none'; base-uri 'self'; connect-src 'self' blob: data: http://localhost:43210 http://127.0.0.1:43210 https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://autogest-v3.netlify.app https://autogest-v2.netlify.app https://github.com https://objects.githubusercontent.com https://raw.githubusercontent.com https://cdn.jsdelivr.net/npm/tesseract.js@5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5/ https://tessdata.projectnaptha.com https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com https://api.deepseek.com https://api.groq.com http://localhost:11434 http://127.0.0.1:11434; worker-src 'self' blob: https://cdn.jsdelivr.net/npm/tesseract.js@5/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5/; frame-src 'self' https://accounts.google.com;">
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#121212" />
-  <link rel="icon" href="AUTOGEST LOGO.png?v=3.0.6" />
-  <link rel="icon" type="image/x-icon" href="AUTOGEST LOGO.ico?v=3.0.6" />
-  <link rel="apple-touch-icon" href="AUTOGEST LOGO.png?v=3.0.6" />
+  <link rel="icon" href="AUTOGEST LOGO.png?v=3.0.7" />
+  <link rel="icon" type="image/x-icon" href="AUTOGEST LOGO.ico?v=3.0.7" />
+  <link rel="apple-touch-icon" href="AUTOGEST LOGO.png?v=3.0.7" />
   
-  <link rel="stylesheet" href="styles.css?v=3.0.6" />
-  <link rel="stylesheet" href="v2.css?v=3.0.6" />
-  <link rel="stylesheet" href="v3_ui.css?v=3.0.6" />
-  <link rel="stylesheet" href="v3_motion.css?v=3.0.6" />
-  <link rel="stylesheet" href="pdf_editorial.css?v=3.0.6" />
+  <link rel="stylesheet" href="styles.css?v=3.0.7" />
+  <link rel="stylesheet" href="v2.css?v=3.0.7" />
+  <link rel="stylesheet" href="v3_ui.css?v=3.0.7" />
+  <link rel="stylesheet" href="v3_motion.css?v=3.0.7" />
+  <link rel="stylesheet" href="pdf_editorial.css?v=3.0.7" />
 
   <script>
     if (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:') {
@@ -33,7 +33,7 @@
       }
     }
   </script>
-  <script src="i18n.js?v=3.0.6"></script>
+  <script src="i18n.js?v=3.0.7"></script>
   <script src="html2canvas.min.js"></script>
   <script src="jspdf.umd.min.js"></script>
   <script src="xlsx.mini.min.js"></script>
@@ -288,7 +288,7 @@
 
   <!-- PANTALLA SPLASH DE CARGA -->
   <div id="app-splash">
-    <img src="AUTOGEST.png?v=3.0.6" alt="AUTOGEST" class="splash-logo" />
+    <img src="AUTOGEST.png?v=3.0.7" alt="AUTOGEST" class="splash-logo" />
     <div class="splash-loader">
       <div class="splash-loader-bar"></div>
     </div>
@@ -372,16 +372,22 @@
               <h2 class="v3-hero-title" data-i18n="dashboard_summary">Liquidez y Resultado</h2>
               <button type="button" class="help-trigger v3-info-btn" data-help-key="dashboard-summary" aria-label="Ayuda sobre liquidez y resultado"><svg class="ag-icon ag-icon-xs"><use href="#ag-icon-info"/></svg></button>
             </div>
-            <div class="dashboard-period-selector">
-              <select class="dash-tab active" id="d-sel-mes" onchange="switchDashPeriod('mes', this.value)" onclick="if(activeDashPeriod !== 'mes') switchDashPeriod('mes', this.value)">
-                <option value="0" data-i18n="opt_period_month">Mes</option>
-              </select>
-              <select class="dash-tab" id="d-sel-trimestre" onchange="switchDashPeriod('trimestre', this.value)" onclick="if(activeDashPeriod !== 'trimestre') switchDashPeriod('trimestre', this.value)">
-                <option value="0" data-i18n="opt_period_quarter">Trimestre</option>
-              </select>
-              <select class="dash-tab" id="d-sel-anio" onchange="switchDashPeriod('anio', this.value)" onclick="if(activeDashPeriod !== 'anio') switchDashPeriod('anio', this.value)">
-                <option value="0" data-i18n="opt_period_year">Año</option>
-              </select>
+            <div class="dashboard-period-selector" role="group" aria-label="Período del resumen financiero">
+              <button type="button" class="dash-tab v3-period-btn active" id="d-btn-mes" data-period="mes" aria-pressed="true" aria-haspopup="listbox" aria-expanded="false" onclick="handleDashPeriodBtnClick('mes', this)">
+                <span class="v3-period-label">Mes</span>
+                <svg class="ag-icon ag-icon-xs v3-period-chevron" aria-hidden="true"><use href="#ag-icon-chevron-down"/></svg>
+              </button>
+              <button type="button" class="dash-tab v3-period-btn" id="d-btn-trimestre" data-period="trimestre" aria-pressed="false" aria-haspopup="listbox" aria-expanded="false" onclick="handleDashPeriodBtnClick('trimestre', this)">
+                <span class="v3-period-label">Trimestre</span>
+                <svg class="ag-icon ag-icon-xs v3-period-chevron" aria-hidden="true"><use href="#ag-icon-chevron-down"/></svg>
+              </button>
+              <button type="button" class="dash-tab v3-period-btn" id="d-btn-anio" data-period="anio" aria-pressed="false" aria-haspopup="listbox" aria-expanded="false" onclick="handleDashPeriodBtnClick('anio', this)">
+                <span class="v3-period-label">Año</span>
+                <svg class="ag-icon ag-icon-xs v3-period-chevron" aria-hidden="true"><use href="#ag-icon-chevron-down"/></svg>
+              </button>
+              <select id="d-sel-mes" hidden aria-hidden="true" tabindex="-1"><option value="0">Mes</option></select>
+              <select id="d-sel-trimestre" hidden aria-hidden="true" tabindex="-1"><option value="0">Trimestre</option></select>
+              <select id="d-sel-anio" hidden aria-hidden="true" tabindex="-1"><option value="0">Año</option></select>
             </div>
           </div>
 
@@ -5291,7 +5297,7 @@
       
       <!-- Cabecera de bienvenida -->
       <div style="text-align:center; margin-bottom:10px;">
-        <img src="AUTOGEST.png?v=3.0.6" alt="AUTOGEST" class="profile-selection-logo" style="width:130px; height:auto; border-radius:16px; object-fit:contain; margin-bottom:8px;" />
+        <img src="AUTOGEST.png?v=3.0.7" alt="AUTOGEST" class="profile-selection-logo" style="width:130px; height:auto; border-radius:16px; object-fit:contain; margin-bottom:8px;" />
         <div style="font-size:10px; color:var(--text-dim); font-weight:600; text-transform:uppercase; letter-spacing:1.5px;" data-i18n="onboarding_subtitle">Gestión Inteligente Local-First</div>
       </div>
 
@@ -5465,7 +5471,7 @@
       
       <!-- Corporativo selector -->
       <div class="profile-selection-header" style="text-align: center; margin-bottom: 24px;">
-        <img src="AUTOGEST.png?v=3.0.6" alt="AUTOGEST" class="profile-selection-logo" style="width: 120px; height: auto; border-radius: 16px; object-fit: contain; margin-bottom: 8px;" />
+        <img src="AUTOGEST.png?v=3.0.7" alt="AUTOGEST" class="profile-selection-logo" style="width: 120px; height: auto; border-radius: 16px; object-fit: contain; margin-bottom: 8px;" />
         <div data-i18n="select_company" style="font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim); font-weight: 700;">Selecciona un Perfil o Empresa</div>
       </div>
 
@@ -8849,41 +8855,41 @@
   <!-- LOGICA Y MOTORES JS -->
   <!-- ========================================================================= -->
   <script src="qrcode.min.js"></script>
-  <script src="updater.js?v=3.0.6"></script>
-  <script src="sif.js?v=3.0.6"></script>
-  <script src="db.js?v=3.0.6"></script>
-  <script src="jurisdiction_engine.js?v=3.0.6"></script>
-  <script src="fiscal.js?v=3.0.6"></script>
-  <script src="fiscal_aeat_guides.js?v=3.0.6"></script>
-  <script src="fiscal_special_models.js?v=3.0.6"></script>
-  <script src="fiscal_fase2_models.js?v=3.0.6"></script>
-  <script src="fiscal_fase3_nichos.js?v=3.0.6"></script>
-  <script src="cashflow_engine.js?v=3.0.6"></script>
-  <script src="renta_simulator.js?v=3.0.6"></script>
-  <script src="planner.js?v=3.0.6"></script>
-  <script src="ocr.js?v=3.0.6"></script>
-  <script src="sync.js?v=3.0.6"></script>
-  <script src="wiki_data.js?v=3.0.6"></script>
-  <script src="security.js?v=3.0.6"></script>
-  <script src="crm.js?v=3.0.6"></script>
-  <script src="contracts.js?v=3.0.6"></script>
-  <script src="productos.js?v=3.0.6"></script>
-  <script src="master_data.js?v=3.0.6"></script>
-  <script src="wikia.js?v=3.0.6"></script>
-  <script src="ai_engine.js?v=3.0.6"></script>
-  <script src="assistant.js?v=3.0.6"></script>
-  <script src="history.js?v=3.0.6"></script>
-  <script src="export.js?v=3.0.6"></script>
-  <script src="pdf_generator.js?v=3.0.6"></script>
-  <script src="taxes.js?v=3.0.6"></script>
-  <script src="master_ayudas.js?v=3.0.6"></script>
-  <script src="ayudas_engine.js?v=3.0.6"></script>
-  <script src="help_system.js?v=3.0.6"></script>
-  <script src="signature_pad.js?v=3.0.6"></script>
-    <script src="app.js?v=3.0.6"></script>
+  <script src="updater.js?v=3.0.7"></script>
+  <script src="sif.js?v=3.0.7"></script>
+  <script src="db.js?v=3.0.7"></script>
+  <script src="jurisdiction_engine.js?v=3.0.7"></script>
+  <script src="fiscal.js?v=3.0.7"></script>
+  <script src="fiscal_aeat_guides.js?v=3.0.7"></script>
+  <script src="fiscal_special_models.js?v=3.0.7"></script>
+  <script src="fiscal_fase2_models.js?v=3.0.7"></script>
+  <script src="fiscal_fase3_nichos.js?v=3.0.7"></script>
+  <script src="cashflow_engine.js?v=3.0.7"></script>
+  <script src="renta_simulator.js?v=3.0.7"></script>
+  <script src="planner.js?v=3.0.7"></script>
+  <script src="ocr.js?v=3.0.7"></script>
+  <script src="sync.js?v=3.0.7"></script>
+  <script src="wiki_data.js?v=3.0.7"></script>
+  <script src="security.js?v=3.0.7"></script>
+  <script src="crm.js?v=3.0.7"></script>
+  <script src="contracts.js?v=3.0.7"></script>
+  <script src="productos.js?v=3.0.7"></script>
+  <script src="master_data.js?v=3.0.7"></script>
+  <script src="wikia.js?v=3.0.7"></script>
+  <script src="ai_engine.js?v=3.0.7"></script>
+  <script src="assistant.js?v=3.0.7"></script>
+  <script src="history.js?v=3.0.7"></script>
+  <script src="export.js?v=3.0.7"></script>
+  <script src="pdf_generator.js?v=3.0.7"></script>
+  <script src="taxes.js?v=3.0.7"></script>
+  <script src="master_ayudas.js?v=3.0.7"></script>
+  <script src="ayudas_engine.js?v=3.0.7"></script>
+  <script src="help_system.js?v=3.0.7"></script>
+  <script src="signature_pad.js?v=3.0.7"></script>
+    <script src="app.js?v=3.0.7"></script>
 
-  <script src="v2.js?v=3.0.6"></script>
-  <script src="v3_motion.js?v=3.0.6"></script>
+  <script src="v2.js?v=3.0.7"></script>
+  <script src="v3_motion.js?v=3.0.7"></script>
 </body>
 </html>
 

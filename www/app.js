@@ -4385,74 +4385,259 @@ async function goToEditor(mode, existingId = null) {
   setTimeout(() => document.querySelectorAll('.auto-expand').forEach(el => autoExpand(el)), 100);
 }
 
-function populateDashPeriodSelectors() {
-  const d = new Date();
+function parseDashOpYearMonth(item, maxYear) {
+  if (!item || typeof item !== 'object') return null;
+  let y = NaN;
+  let m = NaN;
+  if (typeof item.fecha === 'string' && item.fecha.trim()) {
+    const f = item.fecha.trim();
+    const iso = f.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (iso) {
+      y = parseInt(iso[1], 10);
+      m = parseInt(iso[2], 10) - 1;
+    } else {
+      const es = f.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (es) {
+        y = parseInt(es[3], 10);
+        m = parseInt(es[2], 10) - 1;
+      }
+    }
+  }
+  if ((isNaN(y) || isNaN(m)) && typeof item.timestamp === 'number' && item.timestamp > 0) {
+    const dt = new Date(item.timestamp);
+    if (!isNaN(dt.getTime())) {
+      y = dt.getFullYear();
+      m = dt.getMonth();
+    }
+  }
+  if (!Number.isInteger(y) || !Number.isInteger(m) || y < 1990 || y > maxYear || m < 0 || m > 11) {
+    return null;
+  }
+  return { y, m };
+}
+
+function computeDashPeriodOptions(docs = [], gastos = [], nowDate = new Date()) {
+  const d = nowDate instanceof Date && !isNaN(nowDate.getTime()) ? nowDate : new Date();
   const currentMonth = d.getMonth();
   const currentYear = d.getFullYear();
   const currentQuarter = Math.floor(currentMonth / 3);
+  const curTotalMonths = currentYear * 12 + currentMonth;
 
-  const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+  let earliestTotalMonths = curTotalMonths;
+  let earliestYear = currentYear;
+  let earliestMonth = currentMonth;
 
-  // Populate Months
-  const selMes = document.getElementById('d-sel-mes');
-  if (selMes) {
-    selMes.innerHTML = '';
-    for (let i = 0; i < 12; i++) {
-      let m = currentMonth - i;
-      let y = currentYear;
-      if (m < 0) {
-        m += 12;
-        y -= 1;
+  const inspectList = (arr, ignoreOmitted) => {
+    if (!Array.isArray(arr)) return;
+    for (let i = 0; i < arr.length; i++) {
+      const item = arr[i];
+      if (!item || (ignoreOmitted && item.isOmitted)) continue;
+      const ym = parseDashOpYearMonth(item, currentYear);
+      if (!ym) continue;
+      const tm = ym.y * 12 + ym.m;
+      if (tm < earliestTotalMonths) {
+        earliestTotalMonths = tm;
+        earliestYear = ym.y;
+        earliestMonth = ym.m;
       }
-      let opt = document.createElement('option');
-      opt.value = `${y}-${m}`;
-      opt.textContent = i === 0 ? monthNames[m] : `${monthNames[m]} ${y}`;
-      selMes.appendChild(opt);
     }
+  };
+
+  inspectList(docs, true);
+  inspectList(gastos, false);
+
+  const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const shortMonths = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+  const totalMonths = Math.max(1, Math.min(360, curTotalMonths - earliestTotalMonths + 1));
+  const months = [];
+  for (let i = 0; i < totalMonths; i++) {
+    const tm = curTotalMonths - i;
+    const y = Math.floor(tm / 12);
+    const m = tm % 12;
+    months.push({
+      value: `${y}-${m}`,
+      label: `${monthNames[m]} ${y}`,
+      shortLabel: i === 0 ? monthNames[m] : `${shortMonths[m]} ${y}`,
+      badge: i === 0 ? 'Actual' : ''
+    });
   }
 
-  // Populate Quarters
-  const selTrim = document.getElementById('d-sel-trimestre');
-  if (selTrim) {
-    selTrim.innerHTML = '';
-    for (let i = 0; i < 8; i++) {
-      let totalQ = currentYear * 4 + currentQuarter - i;
-      let realY = Math.floor(totalQ / 4);
-      let realQ = totalQ % 4;
-
-      let opt = document.createElement('option');
-      opt.value = `${realY}-${realQ}`;
-      opt.textContent = i === 0 ? `${realQ + 1}º Trim` : `${realQ + 1}º Trim ${realY}`;
-      selTrim.appendChild(opt);
-    }
+  const curTotalQuarters = currentYear * 4 + currentQuarter;
+  const earliestQuarter = Math.floor(earliestMonth / 3);
+  const earliestTotalQuarters = earliestYear * 4 + earliestQuarter;
+  const totalQuarters = Math.max(1, Math.min(120, curTotalQuarters - earliestTotalQuarters + 1));
+  const quarters = [];
+  for (let i = 0; i < totalQuarters; i++) {
+    const tq = curTotalQuarters - i;
+    const y = Math.floor(tq / 4);
+    const q = tq % 4;
+    quarters.push({
+      value: `${y}-${q}`,
+      label: `${q + 1}º Trimestre ${y}`,
+      shortLabel: i === 0 ? `${q + 1}º Trim` : `${q + 1}º Trim ${y}`,
+      badge: i === 0 ? 'Actual' : ''
+    });
   }
 
-  // Populate Years
-  const selAnio = document.getElementById('d-sel-anio');
-  if (selAnio) {
-    selAnio.innerHTML = '';
-    for (let i = 0; i < 5; i++) {
-      let y = currentYear - i;
-      let opt = document.createElement('option');
-      opt.value = `${y}`;
-      opt.textContent = `${y}`;
-      selAnio.appendChild(opt);
+  const totalYears = Math.max(1, Math.min(30, currentYear - earliestYear + 1));
+  const years = [];
+  for (let i = 0; i < totalYears; i++) {
+    const y = currentYear - i;
+    years.push({
+      value: `${y}`,
+      label: `Ejercicio ${y}`,
+      shortLabel: `${y}`,
+      badge: i === 0 ? 'Actual' : ''
+    });
+  }
+
+  return { months, quarters, years };
+}
+
+function fillHiddenPeriodSelect(sel, list) {
+  if (!sel || !Array.isArray(list)) return;
+  const prevVal = sel.value;
+  sel.innerHTML = '';
+  let hasPrev = false;
+  list.forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item.value;
+    opt.textContent = item.shortLabel;
+    opt.dataset.shortLabel = item.shortLabel;
+    opt.dataset.fullLabel = item.label;
+    if (item.badge) opt.dataset.badge = item.badge;
+    if (item.value === prevVal) hasPrev = true;
+    sel.appendChild(opt);
+  });
+  if (hasPrev) {
+    sel.value = prevVal;
+  } else if (sel.options.length > 0) {
+    sel.selectedIndex = 0;
+  }
+}
+
+function populateDashPeriodSelectors(docs = null, gastos = null) {
+  const prevCache = window._v3DashPeriodOptions;
+  const opts = (Array.isArray(docs) || Array.isArray(gastos))
+    ? computeDashPeriodOptions(docs || [], gastos || [])
+    : (prevCache || computeDashPeriodOptions([], []));
+  window._v3DashPeriodOptions = opts;
+
+  fillHiddenPeriodSelect(document.getElementById('d-sel-mes'), opts.months);
+  fillHiddenPeriodSelect(document.getElementById('d-sel-trimestre'), opts.quarters);
+  fillHiddenPeriodSelect(document.getElementById('d-sel-anio'), opts.years);
+
+  syncDashPeriodUI();
+}
+
+function syncDashPeriodUI() {
+  const defaults = {
+    mes: (typeof t === 'function' && t('opt_period_month')) ? t('opt_period_month') : 'Mes',
+    trimestre: (typeof t === 'function' && t('opt_period_quarter')) ? t('opt_period_quarter') : 'Trimestre',
+    anio: (typeof t === 'function' && t('opt_period_year')) ? t('opt_period_year') : 'Año'
+  };
+
+  ['mes', 'trimestre', 'anio'].forEach(p => {
+    const btn = document.getElementById(`d-btn-${p}`);
+    const sel = document.getElementById(`d-sel-${p}`);
+    const isActive = activeDashPeriod === p;
+    if (sel) {
+      sel.classList.toggle('active', isActive);
     }
+    if (!btn) return;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    if (!isActive && btn.getAttribute('aria-expanded') === 'true') {
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    const labelSpan = btn.querySelector('.v3-period-label');
+    if (labelSpan) {
+      if (isActive && sel && sel.selectedIndex >= 0 && sel.options[sel.selectedIndex]) {
+        const opt = sel.options[sel.selectedIndex];
+        labelSpan.textContent = opt.dataset.shortLabel || opt.textContent || defaults[p];
+      } else {
+        labelSpan.textContent = defaults[p];
+      }
+    }
+  });
+
+  if (window.V3Motion && typeof window.V3Motion.syncAllTabIndicators === 'function') {
+    window.V3Motion.syncAllTabIndicators(false);
+  }
+}
+
+function handleDashPeriodBtnClick(period, btnEl) {
+  if (activeDashPeriod !== period) {
+    if (window.V3Motion && typeof window.V3Motion.closeSelectPopover === 'function') {
+      window.V3Motion.closeSelectPopover(true);
+    }
+    switchDashPeriod(period);
+    return;
+  }
+
+  const sel = document.getElementById(`d-sel-${period}`);
+  const cache = window._v3DashPeriodOptions;
+  const mapKey = period === 'mes' ? 'months' : (period === 'trimestre' ? 'quarters' : 'years');
+  let options = cache && Array.isArray(cache[mapKey]) ? cache[mapKey] : null;
+  if ((!options || options.length === 0) && sel) {
+    options = Array.from(sel.options).map((o, idx) => ({
+      value: o.value,
+      label: o.dataset.fullLabel || o.textContent,
+      shortLabel: o.dataset.shortLabel || o.textContent,
+      badge: o.dataset.badge || (idx === 0 ? 'Actual' : '')
+    }));
+  }
+
+  if (window.V3Motion && typeof window.V3Motion.openSelectPopover === 'function' && options && options.length > 0) {
+    const ariaMap = {
+      mes: 'Seleccionar mes',
+      trimestre: 'Seleccionar trimestre',
+      anio: 'Seleccionar ejercicio'
+    };
+    window.V3Motion.openSelectPopover({
+      anchorEl: btnEl || document.getElementById(`d-btn-${period}`),
+      options,
+      selectedValue: sel ? sel.value : '',
+      ariaLabel: ariaMap[period] || 'Seleccionar período',
+      onSelect: (val) => switchDashPeriod(period, val)
+    });
+  }
+}
+
+function resetDashPeriodToCurrent(silent = false) {
+  activeDashPeriod = 'mes';
+  ['mes', 'trimestre', 'anio'].forEach(p => {
+    const sel = document.getElementById(`d-sel-${p}`);
+    if (sel && sel.options.length > 0) {
+      sel.selectedIndex = 0;
+    }
+  });
+  const selMes = document.getElementById('d-sel-mes');
+  activeDashPeriodValue = selMes && selMes.options.length > 0 ? selMes.value : null;
+
+  if (window.V3Motion && typeof window.V3Motion.closeSelectPopover === 'function') {
+    window.V3Motion.closeSelectPopover(true);
+  }
+  syncDashPeriodUI();
+  if (!silent && typeof updateDashboard === 'function') {
+    updateDashboard();
   }
 }
 
 // --- Dashboard Logic ---
 function switchDashPeriod(period, value) {
   activeDashPeriod = period;
-  
+
   document.querySelectorAll('.dashboard-period-selector select').forEach(sel => {
     sel.classList.remove('active');
   });
-  
+
   const activeSel = document.getElementById(`d-sel-${period}`);
   if (activeSel) {
     activeSel.classList.add('active');
-    
+
     if (value !== undefined && value !== null) {
       activeSel.value = value;
       activeDashPeriodValue = value;
@@ -4460,7 +4645,17 @@ function switchDashPeriod(period, value) {
       activeDashPeriodValue = activeSel.value;
     }
   }
+  syncDashPeriodUI();
   updateDashboard();
+}
+
+if (typeof window !== 'undefined') {
+  window.computeDashPeriodOptions = computeDashPeriodOptions;
+  window.populateDashPeriodSelectors = populateDashPeriodSelectors;
+  window.syncDashPeriodUI = syncDashPeriodUI;
+  window.handleDashPeriodBtnClick = handleDashPeriodBtnClick;
+  window.resetDashPeriodToCurrent = resetDashPeriodToCurrent;
+  window.switchDashPeriod = switchDashPeriod;
 }
 
 function getGastoStatus(g) {
@@ -4481,6 +4676,13 @@ function getGastoStatus(g) {
 }async function updateDashboard() {
   const docs = await getAllFromDB();
   const allGastos = await getAllGastosFromDB();
+  if (typeof populateDashPeriodSelectors === 'function') {
+    populateDashPeriodSelectors(docs, allGastos);
+    const activeHiddenSel = document.getElementById(`d-sel-${activeDashPeriod}`);
+    if (activeHiddenSel && activeHiddenSel.value) {
+      activeDashPeriodValue = activeHiddenSel.value;
+    }
+  }
   let activos = [];
   try {
     activos = await getAllActivosFromDB();

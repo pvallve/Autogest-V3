@@ -495,3 +495,184 @@ body.dark-mode .v3-undo-toast {
   background: var(--primary, #367AA1);
   transform-origin: left center;
 }
+
+/* --------------------------------------------------------------------------
+   DASHBOARD PERIOD SEGMENTED CONTROL (OPTION B) & REUSABLE SELECT POPOVER
+   -------------------------------------------------------------------------- */
+.dashboard-period-selector.v3-ind-host {
+  position: relative;
+}
+
+.v3-tab-indicator--pill.v3-tab-indicator--segment {
+  border-radius: 7px;
+  background: var(--bg-card, #FFFFFF);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+}
+
+body.dark-mode .v3-tab-indicator--pill.v3-tab-indicator--segment {
+  background: #2C3338;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+body .dashboard-period-selector.v3-ind-ready .v3-period-btn.active {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.dashboard-period-selector .v3-period-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 5px 10px !important;
+  white-space: nowrap;
+  user-select: none;
+  border-radius: 7px !important;
+  transition: color var(--v3-motion-fast) ease,
+              transform var(--v3-motion-base) var(--v3-ease-spring);
+}
+
+.dashboard-period-selector .v3-period-btn:active:not(:disabled) {
+  transform: scale(0.965);
+  transition: transform 80ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.v3-period-chevron {
+  display: none;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  transition: transform var(--v3-motion-base) var(--v3-ease-spring);
+}
+
+.v3-period-btn.active .v3-period-chevron {
+  display: inline-block;
+}
+
+.v3-period-btn[aria-expanded="true"] .v3-period-chevron {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 600px) {
+  .dashboard-period-selector .v3-period-btn {
+    min-height: 36px;
+    padding: 6px 4px !important;
+    font-size: 11.5px !important;
+  }
+}
+
+/* Reusable Select Popover Portal */
+.v3-select-popover {
+  position: fixed;
+  z-index: 10040;
+  min-width: 196px;
+  max-width: min(260px, calc(100vw - 24px));
+  background: var(--bg-card, #FFFFFF);
+  border: 1px solid var(--border-color, #E2E8F0);
+  border-radius: 13px;
+  padding: 6px;
+  box-shadow: var(--v3-shadow-popover, 0 12px 32px rgba(15, 23, 42, 0.16));
+  box-sizing: border-box;
+  transform-origin: top center;
+}
+
+body.dark-mode .v3-select-popover {
+  background: var(--bg-card, #1A2025);
+  border-color: var(--border-color, #2F373D);
+}
+
+.v3-select-popover[data-placement="top"] {
+  transform-origin: bottom center;
+}
+
+.v3-select-popover[hidden] {
+  display: none !important;
+}
+
+.v3-select-popover-list {
+  max-height: 224px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(54, 122, 161, 0.35) transparent;
+}
+
+.v3-select-popover-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.v3-select-popover-list::-webkit-scrollbar-thumb {
+  background: rgba(54, 122, 161, 0.35);
+  border-radius: 999px;
+}
+
+.v3-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.v3-select-option:hover,
+.v3-select-option:focus-visible {
+  background: var(--bg-surface-subtle, rgba(54, 122, 161, 0.08));
+  outline: none;
+}
+
+.v3-select-option.is-selected {
+  background: rgba(54, 122, 161, 0.12);
+  color: var(--primary, #367AA1);
+  font-weight: 700;
+}
+
+body.dark-mode .v3-select-option.is-selected {
+  background: rgba(94, 179, 224, 0.18);
+  color: #7CC4EA;
+}
+
+.v3-select-option-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v3-select-option-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.v3-select-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(54, 122, 161, 0.12);
+  color: var(--primary, #367AA1);
+}
+
+.v3-select-check {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--primary, #367AA1);
+}
